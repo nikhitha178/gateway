@@ -17,7 +17,7 @@ import { ProviderSheet, type ProviderState } from "@/components/gateway/provider
 import { FilterSelect, MiniStat, SimulatedNote } from "@/components/gateway/shared"
 import { useAppState } from "@/providers/app-state"
 import { dailySeries, filterFacts, groupBy, rangeAgo, totals } from "@/lib/analytics"
-import { providers as seed, type CircuitState } from "@/lib/mock-data"
+import { models, providers as seed, type CircuitState } from "@/lib/mock-data"
 import { compact, pct, usd } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -40,7 +40,7 @@ const chartRows = (() => {
 
 export default function ProvidersPage() {
   // Provider config lives in shared app state so toggles persist across pages.
-  const { deployments, audit, providers: providerStore } = useAppState()
+  const { audit, providers: providerStore } = useAppState()
   const list = providerStore.items
   const [confirmOff, setConfirmOff] = React.useState<ProviderState | null>(null)
   const [openId, setOpenId] = React.useState<string | null>(null)
@@ -50,9 +50,9 @@ export default function ProvidersPage() {
   const update = (id: string, patch: Partial<ProviderState>) => providerStore.update(id, patch)
   const setEnabled = (p: ProviderState, enabled: boolean) => {
     update(p.id, enabled ? { enabled, status: p.circuit === "open" ? "degraded" : "operational", circuit: p.circuit === "open" ? "half-open" : p.circuit } : { enabled, circuit: "open" })
-    audit({ action: enabled ? "Provider enabled" : "Provider disabled", resource: p.name, description: enabled ? "Traffic resumed (simulated)." : "Kill switch engaged; traffic routed to fallbacks (simulated).", category: "provider" })
+    audit({ action: enabled ? "Provider enabled" : "Provider disabled", resource: p.name, description: enabled ? "Provider re-enabled (simulated)." : "Kill switch engaged (simulated).", category: "provider" })
     if (enabled) toast.success(`${p.name} enabled`, { description: "Simulated — requests may route to this provider again." })
-    else toast.warning(`${p.name} disabled`, { description: "Simulated kill switch — routes fall back to their next target." })
+    else toast.warning(`${p.name} disabled`, { description: "Simulated kill switch — its models show as unavailable." })
   }
   const open = (id: string, t = "overview") => {
     setTab(t)
@@ -68,7 +68,7 @@ export default function ProvidersPage() {
     <div className="space-y-8">
       <PageHeader
         title="Providers"
-        description="Upstream AI providers behind the gateway — usage, latency, errors and traffic controls."
+        description="AI providers behind the Peafox marketplace — model availability, usage and provider controls."
         actions={<SimulatedNote>Simulated health · no live provider connections</SimulatedNote>}
       />
 
@@ -103,8 +103,7 @@ export default function ProvidersPage() {
       <section aria-label="Providers" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {list.map((p) => {
           const u = byProvider.get(p.id)
-          const deps = deployments.items.filter((d) => d.providerId === p.id)
-          const live = deps.filter((d) => d.status === "enabled").length
+          const modelCount = models.filter((m) => m.providerId === p.id).length
           return (
             <article key={p.id} className={cn("relative flex min-w-0 flex-col gap-4 rounded-2xl border bg-card p-5 shadow-soft transition-shadow hover:shadow-lift", !p.enabled && "border-danger/40 bg-danger-soft/30")}>
               <div className="flex items-start gap-3">
@@ -116,7 +115,7 @@ export default function ProvidersPage() {
                     </button>
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    {p.region} · {live}/{deps.length} deployments enabled
+                    {p.region} · {modelCount} {modelCount === 1 ? "model" : "models"} in marketplace
                   </p>
                 </div>
                 <StatusBadge status={p.enabled ? p.status : "outage"}>{p.enabled ? undefined : "Disabled"}</StatusBadge>
@@ -156,7 +155,7 @@ export default function ProvidersPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Disable {confirmOff?.name}?</AlertDialogTitle>
             <AlertDialogDescription>
-              In this demo, disabling a provider simulates a kill switch: routes that use its models fall back to their next target, and requests without a fallback would return 503.
+              In this demo, disabling a provider simulates a kill switch: its models are shown as unavailable and new requests to them would be rejected until you re-enable it.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

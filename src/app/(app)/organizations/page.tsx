@@ -67,7 +67,7 @@ export default function OrganizationsPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Organizations" description="Every customer organization on the platform. Open one for members, teams, spend and API keys." />
+      <PageHeader title="Organizations" description="Every customer organization on the platform. Open one for account details, members, spend and API keys." />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Organizations" value={orgs.length} icon={Building2} hint={`${orgs.filter((o) => o.status === "active").length} active · ${orgs.filter((o) => o.status === "trial").length} trial`} />
@@ -77,7 +77,7 @@ export default function OrganizationsPage() {
       </div>
 
       <SectionCard
-        title="All organizations"
+        title="All organizations" icon={Building2} tone="navy"
         action={
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
             <SearchInput value={q} onChange={(v) => { setQ(v); reset() }} placeholder="Search name, owner, country…" className="sm:w-60" label="Search organizations" />

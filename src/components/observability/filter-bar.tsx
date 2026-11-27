@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ICON_STROKE } from "@/components/shared/icon-tile"
 import { RANGES, RANGE_OPTIONS, rangeCaption, type FactFilter, type RangeKey } from "@/lib/analytics"
-import { CURRENT_ORG_ID, teams, usageFacts, virtualKeys } from "@/lib/gateway-data"
+import { teams, usageFacts, virtualKeys } from "@/lib/gateway-data"
 import { modelById, orgs, providerById } from "@/lib/mock-data"
 import { cn } from "@/lib/utils"
 
-/** Filter state shared by Usage, Latency & Errors and Cost Analytics. */
+/** Filter state for Usage analytics (team/org stay in the type for data helpers but are not exposed in the UI). */
 export interface ObsFilters {
   range: RangeKey
   modelId: string | null
@@ -47,9 +47,7 @@ export const filtersSlug = (f: ObsFilters) => describeFilters(f).toLowerCase().r
 // Option lists come from the usage dataset so every option can actually return data.
 const modelOptions = [...new Set(usageFacts.map((f) => f.modelId))].map((id) => ({ value: id, label: modelById(id)?.name ?? id, group: providerById(modelById(id)!.providerId).name })).sort((a, b) => a.label.localeCompare(b.label))
 const providerOptions = [...new Set(usageFacts.map((f) => f.providerId))].map((id) => ({ value: id, label: providerById(id).name })).sort((a, b) => a.label.localeCompare(b.label))
-const teamOptions = teams.map((t) => ({ value: t.id, label: t.name }))
 const keyOptions = virtualKeys.filter((k) => usageFacts.some((f) => f.keyId === k.id)).map((k) => ({ value: k.id, label: k.name }))
-const orgOptions = orgs.map((o) => ({ value: o.id, label: o.name, hasUsage: o.id === CURRENT_ORG_ID }))
 
 const ALL = "__all"
 
@@ -83,7 +81,6 @@ export function FilterBar({ filters, set, reset, extra, className }: { filters: 
   if (filters.keyId) chips.push({ key: "keyId", label: `Key: ${virtualKeys.find((k) => k.id === filters.keyId)?.name}` })
   if (filters.orgId) chips.push({ key: "orgId", label: `Org: ${orgs.find((o) => o.id === filters.orgId)?.name}` })
   const dirty = chips.length > 0 || filters.range !== defaultFilters.range
-  const orgWithoutUsage = filters.orgId && filters.orgId !== CURRENT_ORG_ID
 
   return (
     <div className={cn("space-y-3 rounded-2xl border bg-card p-3 shadow-soft sm:p-4", className)} role="search" aria-label="Analytics filters">
@@ -103,9 +100,7 @@ export function FilterBar({ filters, set, reset, extra, className }: { filters: 
         </Select>
         <FilterSelect label="Model" allLabel="All models" value={filters.modelId} onChange={(v) => set("modelId", v)} options={modelOptions} width="w-44" />
         <FilterSelect label="Provider" allLabel="All providers" value={filters.providerId} onChange={(v) => set("providerId", v)} options={providerOptions} />
-        <FilterSelect label="Team" allLabel="All teams" value={filters.teamId} onChange={(v) => set("teamId", v)} options={teamOptions} width="w-36" />
         <FilterSelect label="API key" allLabel="All API keys" value={filters.keyId} onChange={(v) => set("keyId", v)} options={keyOptions} width="w-44" />
-        <FilterSelect label="Organization" allLabel="All organizations" value={filters.orgId} onChange={(v) => set("orgId", v)} options={orgOptions.map((o) => ({ value: o.value, label: o.label, hint: o.hasUsage ? undefined : "no demo traffic" }))} width="w-48" />
         <div className="ml-auto flex items-center gap-2">
           {extra}
           <Button variant="ghost" size="sm" onClick={reset} disabled={!dirty}>
@@ -125,7 +120,6 @@ export function FilterBar({ filters, set, reset, extra, className }: { filters: 
             </button>
           </span>
         ))}
-        {orgWithoutUsage && <span className="text-muted-foreground">Only Northwind Labs has traffic in this demo dataset.</span>}
       </div>
     </div>
   )

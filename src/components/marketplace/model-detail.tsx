@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Activity, ArrowLeft, ArrowRight, Calculator, Check, Gauge, Heart, Layers, Play, Server, Sparkles, Terminal } from "lucide-react"
+import { Activity, ArrowLeft, Calculator, Check, Gauge, Heart, Layers, Play, Server, Sparkles, Terminal } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -15,7 +15,6 @@ import { CopyButton } from "@/components/shared/copy-button"
 import { LineTrend } from "@/components/charts/charts"
 import { modelById, models, providerById } from "@/lib/mock-data"
 import { filterFacts, totals, usageDaily } from "@/lib/analytics"
-import { useAppState } from "@/providers/app-state"
 import { compact, dateFmt, num, tokens, usd } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -97,10 +96,7 @@ export function ModelDetail({ modelId }: { modelId: string }) {
   const [favourite, setFavourite] = React.useState(false)
   const [inputM, setInputM] = React.useState(50)
   const [outputM, setOutputM] = React.useState(10)
-  const { deployments } = useAppState()
-  const modelDeployments = deployments.items.filter((d) => d.modelId === model.id)
-  const enabledDeployment = modelDeployments.find((d) => d.status === "enabled")
-  const alias = enabledDeployment?.publicName ?? model.id
+  const alias = model.id
   const code = snippets(alias, model.category === "Embeddings")
   const mtd = React.useMemo(() => totals(filterFacts({ range: "mtd", modelId: model.id })), [model.id])
   const hasOutput = model.outputPrice > 0
@@ -118,8 +114,7 @@ export function ModelDetail({ modelId }: { modelId: string }) {
     } catch {
       // ignore — demo only
     }
-    if (enabledDeployment) toast.success(`${model.name} is ready to use`, { description: `Model alias “${alias}” copied to clipboard.` })
-    else toast(`${model.name} isn’t deployed yet`, { description: "Model ID copied. Add a deployment under Models & Deployments to route traffic to it." })
+    toast.success(`${model.name} model ID copied`, { description: `Use “${alias}” as the model in your Peafox API requests.` })
   }
 
   return (
@@ -248,7 +243,7 @@ export function ModelDetail({ modelId }: { modelId: string }) {
                 tone="navy"
                 description={
                   <>
-                    OpenAI-compatible request through the Peafox gateway using the alias <span className="font-mono text-foreground">{alias}</span>. Example only — demo keys can’t call real models.
+                    OpenAI-compatible request through the Peafox gateway using the model ID <span className="font-mono text-foreground">{alias}</span>. Example only — demo keys can’t call real models.
                   </>
                 }
               >
@@ -284,40 +279,12 @@ export function ModelDetail({ modelId }: { modelId: string }) {
         </div>
 
         <aside className="min-w-0 space-y-6">
-          <SectionCard
-            title="In your gateway"
-            icon={Activity}
-            tone={enabledDeployment ? "success" : "neutral"}
-            action={
-              <Button variant="ghost" size="sm" asChild className="text-muted-foreground">
-                <Link href="/models">
-                  Deployments <ArrowRight />
-                </Link>
-              </Button>
-            }
-          >
-            {modelDeployments.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Not deployed. Add a deployment to route requests to this model.</p>
-            ) : (
-              <ul className="space-y-2">
-                {modelDeployments.map((d) => (
-                  <li key={d.id} className="flex items-center justify-between gap-2 text-sm">
-                    <span className="min-w-0 truncate font-mono text-xs">{d.name}</span>
-                    {d.status === "disabled" ? (
-                      <StatusBadge tone="neutral">Disabled</StatusBadge>
-                    ) : (
-                      <StatusBadge tone={d.health === "healthy" ? "success" : d.health === "degraded" ? "warning" : "danger"}>{d.health === "healthy" ? "Healthy" : d.health === "degraded" ? "Degraded" : "Down"}</StatusBadge>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-            <div className="mt-4 border-t pt-4">
-              <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">Your usage · month to date</p>
+          <SectionCard title="Your usage" description="Month to date · demo data" icon={Activity} tone="navy">
+            <div>
               {mtd.requests === 0 ? (
-                <p className="mt-2 text-sm text-muted-foreground">No requests this month.</p>
+                <p className="text-sm text-muted-foreground">No requests this month.</p>
               ) : (
-                <dl className="mt-2 grid grid-cols-3 gap-2 text-sm">
+                <dl className="grid grid-cols-3 gap-2 text-sm">
                   <div>
                     <dt className="text-xs text-muted-foreground">Requests</dt>
                     <dd className="font-semibold tabular">{compact(mtd.requests)}</dd>

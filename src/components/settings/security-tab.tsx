@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Laptop, ShieldCheck, Smartphone, Network } from "lucide-react"
+import { Laptop, ShieldCheck, Smartphone, Network, MonitorSmartphone } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -59,6 +59,7 @@ export function SecurityTab() {
 
       <SectionCard
         title="Active sessions"
+        icon={MonitorSmartphone}
         description="Devices currently signed in to your account."
         action={sessions.length > 1 ? <Button size="sm" variant="outline" onClick={() => { setSessions((s) => s.filter((x) => x.current)); toast.success("Signed out of all other sessions") }}>Sign out others</Button> : undefined}
       >

@@ -1,7 +1,6 @@
 "use client"
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import type { DeploymentType, RoutingStrategy } from "@/lib/gateway-data"
 import { cn } from "@/lib/utils"
 
 /** Compact labelled Select used for table filters. */
@@ -41,26 +40,6 @@ export function MiniStat({ label, value, tone }: { label: string; value: React.R
   )
 }
 
-export const deploymentTypeLabel: Record<DeploymentType, string> = {
-  chat: "Chat",
-  reasoning: "Reasoning",
-  embedding: "Embedding",
-  image: "Image",
-  audio: "Audio",
-  multimodal: "Multimodal",
-}
-
-export const regions = ["us-east-1", "us-west-2", "eu-west-1", "ca-central-1", "ap-southeast-1", "global"]
-
-export const strategyTone: Record<RoutingStrategy, "navy" | "gold" | "info" | "success" | "warning" | "neutral"> = {
-  simple: "neutral",
-  priority: "navy",
-  "lowest-cost": "success",
-  latency: "info",
-  "load-balance": "gold",
-  fallback: "warning",
-}
-
 /** Pill shown next to simulated operational data. */
 export function SimulatedNote({ children = "Simulated health", className }: { children?: React.ReactNode; className?: string }) {
   return (
@@ -70,7 +49,3 @@ export function SimulatedNote({ children = "Simulated health", className }: { ch
     </span>
   )
 }
-
-export const slugOk = (s: string) => /^[a-z0-9][a-z0-9-_.]{1,47}$/.test(s)
-
-export const healthTone: Record<"healthy" | "degraded" | "down", "success" | "warning" | "danger"> = { healthy: "success", degraded: "warning", down: "danger" }

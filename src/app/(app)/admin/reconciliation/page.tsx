@@ -194,7 +194,7 @@ export default function ReconciliationPage() {
       )}
 
       <SectionCard
-        title="Daily reconciliation"
+        title="Daily reconciliation" icon={Scale} tone="navy"
         action={
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
             <FilterSelect value={status} onChange={(v) => { setStatus(v); page.setPage(1) }} label="Status" options={statusOptions} />

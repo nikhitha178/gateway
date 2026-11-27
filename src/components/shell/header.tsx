@@ -17,9 +17,9 @@ import { models } from "@/lib/mock-data"
 import { useAppState } from "@/providers/app-state"
 
 const notifications = [
-  { title: "DeepSeek circuit breaker open", body: "code-assist traffic is falling back to gpt-4o.", time: "6h ago", tone: "bg-danger" },
-  { title: "Platform team at 91% of budget", body: "Hard limit switches traffic to gpt-4o-mini at 100%.", time: "Today", tone: "bg-warning" },
-  { title: "Google degraded", body: "Elevated latency and errors over the last 4 days.", time: "Ongoing", tone: "bg-warning" },
+  { title: "DeepSeek models unavailable", body: "Simulated provider outage — marked unavailable in the marketplace.", time: "6h ago", tone: "bg-danger" },
+  { title: "production-api at 88% of its budget", body: "Monthly key budget resets on Dec 1.", time: "Today", tone: "bg-warning" },
+  { title: "Wallet top-up pending", body: "$250.00 bank transfer is awaiting confirmation.", time: "1h ago", tone: "bg-info" },
 ]
 
 export function Header() {

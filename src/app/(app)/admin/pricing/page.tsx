@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Calculator, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react"
+import { Calculator, Pencil, Plus, RefreshCw, Trash2, Sparkles, BadgePercent, Globe } from "lucide-react"
 import { toast } from "sonner"
 import { AdminPageHeader } from "@/components/admin/admin-banner"
 import { FilterSelect, marginTone } from "@/components/admin/admin-utils"
@@ -131,7 +131,7 @@ function ModelPricing({ draft, saved, setDraft }: { draft: MarkupMap; saved: Mar
 
   return (
     <SectionCard
-      title="Model pricing"
+      title="Model pricing" icon={Sparkles} tone="gold"
       description="Provider cost per 1M tokens and the customer price after markup."
       action={
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
@@ -320,7 +320,7 @@ function MarkupRules() {
 
   return (
     <SectionCard
-      title="Markup rules"
+      title="Markup rules" icon={BadgePercent} tone="navy"
       description="Rules are evaluated from most specific (model) to least specific (global)."
       action={<Button size="sm" onClick={() => setAdding(true)}><Plus /> Add rule</Button>}
     >
@@ -512,7 +512,7 @@ function ExchangeRates() {
 
   return (
     <SectionCard
-      title="Exchange rates"
+      title="Exchange rates" icon={Globe} tone="navy"
       description={<>Base currency <span className="font-medium text-foreground">USD</span>. Rates convert customer prices on invoices and wallet top-ups.</>}
       action={
         <Button size="sm" variant="outline" onClick={refresh} disabled={refreshing}>

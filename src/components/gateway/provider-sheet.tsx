@@ -5,7 +5,6 @@ import Link from "next/link"
 import { ArrowUpRight, Power, RotateCcw, TriangleAlert, Zap } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { FormField } from "@/components/shared/form-field"
@@ -14,10 +13,9 @@ import { StatusBadge } from "@/components/shared/status-badge"
 import { EmptyState } from "@/components/shared/empty-state"
 import { AreaTrend } from "@/components/charts/charts"
 import { CircuitIndicator, HealthBars, healthHistory } from "@/components/gateway/provider-health"
-import { DetailRow, MiniStat, SimulatedNote, deploymentTypeLabel, healthTone } from "@/components/gateway/shared"
-import { useAppState } from "@/providers/app-state"
+import { DetailRow, MiniStat, SimulatedNote } from "@/components/gateway/shared"
 import { dailySeries, filterFacts, rangeAgo, totals } from "@/lib/analytics"
-import type { CircuitState } from "@/lib/mock-data"
+import { models, type CircuitState } from "@/lib/mock-data"
 import type { ProviderConfig } from "@/lib/gateway-data"
 import { compact, pct, usd } from "@/lib/format"
 
@@ -50,12 +48,11 @@ export function ProviderSheet({
   onSaveSettings: (patch: Pick<ProviderState, "thresholdError" | "thresholdLatency" | "baseUrl" | "timeoutMs" | "maxRetries">) => void
   onKill: () => void
 }) {
-  const { deployments, audit } = useAppState()
   const p = provider
   const facts30 = React.useMemo(() => (p ? filterFacts({ range: "30d", providerId: p.id }) : []), [p])
   const t = totals(facts30)
   const series = React.useMemo(() => (p ? dailySeries(facts30, rangeAgo("30d")) : []), [p, facts30])
-  const deps = p ? deployments.items.filter((d) => d.providerId === p.id) : []
+  const catalogue = p ? models.filter((m) => m.providerId === p.id) : []
   const history = p ? healthHistory(p) : []
 
   return (
@@ -99,7 +96,7 @@ export function ProviderSheet({
                   <DetailRow label="Region">{p.region}</DetailRow>
                   <DetailRow label="Uptime (30d, simulated)">{pct(p.uptime, 2)}</DetailRow>
                   <DetailRow label="Latency p50 / p95">{p.latencyP50} ms / {p.latencyP95} ms</DetailRow>
-                  <DetailRow label="Configured deployments">{deps.length}</DetailRow>
+                  <DetailRow label="Models in marketplace">{catalogue.length}</DetailRow>
                 </dl>
                 <section className="space-y-3">
                   <h3 className="text-sm font-semibold">Circuit breaker</h3>
@@ -122,34 +119,25 @@ export function ProviderSheet({
               </TabsContent>
 
               <TabsContent value="models" className="space-y-4 p-6">
-                {deps.length === 0 ? (
-                  <EmptyState title="No deployments for this provider" description="Add one from Models & Deployments to route traffic here." action={<Button variant="outline" asChild><Link href="/models">Open Models & Deployments</Link></Button>} />
+                {catalogue.length === 0 ? (
+                  <EmptyState title="No models listed" description="This provider has no models in the marketplace yet." />
                 ) : (
                   <ul className="divide-y rounded-xl border">
-                    {deps.map((d) => (
-                      <li key={d.id} className="flex items-center gap-3 px-4 py-3">
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm font-medium">{d.name}</div>
-                          <div className="truncate font-mono text-xs text-muted-foreground">{d.providerModel} · {deploymentTypeLabel[d.type]}</div>
-                        </div>
-                        <StatusBadge tone={d.status === "disabled" ? "neutral" : healthTone[d.health]}>{d.status === "disabled" ? "Off" : d.health}</StatusBadge>
-                        <Switch
-                          checked={d.status === "enabled"}
-                          disabled={!p.enabled}
-                          aria-label={`${d.status === "enabled" ? "Disable" : "Enable"} ${d.name}`}
-                          onCheckedChange={(v) => {
-                            deployments.update(d.id, { status: v ? "enabled" : "disabled", updated: new Date().toISOString(), updatedBy: "Ava Mitchell" })
-                            audit({ action: v ? "Deployment enabled" : "Deployment disabled", resource: d.name, description: `From ${p.name} provider settings.`, category: "deployment" })
-                            toast[v ? "success" : "warning"](`${d.name} ${v ? "enabled" : "disabled"}`)
-                          }}
-                        />
+                    {catalogue.map((m) => (
+                      <li key={m.id}>
+                        <Link href={`/marketplace/${m.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface/70">
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-sm font-medium">{m.name}</div>
+                            <div className="truncate text-xs text-muted-foreground">{m.category} · {usd(m.inputPrice)} in / {m.outputPrice > 0 ? usd(m.outputPrice) : "—"} out per 1M</div>
+                          </div>
+                          <StatusBadge status={p.enabled ? m.availability : "unavailable"} />
+                          <ArrowUpRight className="size-4 shrink-0 text-icon-navy" aria-hidden />
+                        </Link>
                       </li>
                     ))}
                   </ul>
                 )}
-                <Button variant="ghost" size="sm" asChild>
-                  <Link href="/models">Manage in Models & Deployments <ArrowUpRight /></Link>
-                </Button>
+                <p className="text-xs text-muted-foreground">{p.enabled ? "Availability as listed in the marketplace (simulated)." : "Provider is disabled — its models are unavailable until it is re-enabled."}</p>
               </TabsContent>
 
               <TabsContent value="usage" className="space-y-6 p-6">
@@ -166,7 +154,7 @@ export function ProviderSheet({
                       <AreaTrend data={series} xKey="date" series={[{ key: "requests", label: "Requests" }]} format={(v) => compact(v)} height={180} label={`${p.name} daily requests`} />
                     </div>
                     <Button variant="ghost" size="sm" asChild>
-                      <Link href="/usage">Open Usage Analytics <ArrowUpRight /></Link>
+                      <Link href="/usage">Open Usage <ArrowUpRight /></Link>
                     </Button>
                   </>
                 )}
@@ -179,7 +167,7 @@ export function ProviderSheet({
               <TabsContent value="health" className="space-y-6 p-6">
                 <section className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold">Daily uptime · last 14 days</h3>
+                    <h3 className="text-sm font-semibold">Daily status · last 14 days</h3>
                     <SimulatedNote />
                   </div>
                   <HealthBars history={history} />
@@ -198,7 +186,7 @@ export function ProviderSheet({
                     <ul className="space-y-2">
                       {incidents[p.id].map((i) => (
                         <li key={i.title} className="flex items-start gap-3 rounded-xl border p-3">
-                          <TriangleAlert className={i.status === "resolved" ? "mt-0.5 size-4 shrink-0 text-muted-foreground" : "mt-0.5 size-4 shrink-0 text-warning"} aria-hidden />
+                          <TriangleAlert className={i.status === "resolved" ? "mt-0.5 size-4 shrink-0 text-success" : "mt-0.5 size-4 shrink-0 text-warning"} strokeWidth={1.75} aria-hidden />
                           <div className="min-w-0 flex-1 text-sm">
                             <div className="font-medium">{i.title}</div>
                             <div className="text-xs text-muted-foreground">{i.time}</div>
@@ -249,7 +237,6 @@ function ProviderSettingsForm({ provider, onSave }: { provider: ProviderState; o
         <FormField id="pv-err" label="Trip circuit at error rate (%)" inputMode="decimal" value={v.err} onChange={(e) => setV({ ...v, err: e.target.value })} error={errors.err || undefined} />
         <FormField id="pv-lat" label="Trip circuit at p95 latency (ms)" inputMode="numeric" value={v.lat} onChange={(e) => setV({ ...v, lat: e.target.value })} error={errors.lat || undefined} />
       </div>
-      <p className="text-xs text-muted-foreground">Provider credentials are managed in <Link href="/settings/byok" className="font-medium text-navy underline-offset-2 hover:underline">BYOK Configuration</Link>.</p>
       <Button type="submit" disabled={!valid}>Save settings</Button>
     </form>
   )

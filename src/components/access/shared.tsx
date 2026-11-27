@@ -127,7 +127,6 @@ export function ModelMultiSelect({ id, value, onChange, invalid, allowedIds }: {
                     <CommandItem key={m.id} value={`${m.name} ${m.id}`} onSelect={() => toggle(m.id)}>
                       <ProviderAvatar providerId={m.providerId} size="sm" />
                       <span className="flex-1 truncate">{m.name}</span>
-                      {deployedModelIds.includes(m.id) && <span className="text-[10px] text-muted-foreground">deployed</span>}
                       <Check className={cn("size-4", on ? "opacity-100" : "opacity-0")} />
                     </CommandItem>
                   )

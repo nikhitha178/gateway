@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Activity, Boxes, CircleCheck, Coins, Download, PieChart, Server, Timer, TriangleAlert, Users, Zap } from "lucide-react"
+import { Activity, Boxes, CircleCheck, Coins, Download, PieChart, Server, Timer, TriangleAlert, Zap } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -34,7 +34,6 @@ export default function UsagePage() {
   const series = dailySeries(facts, rangeAgo(filters.range))
   const byModel = groupBy(facts, "model")
   const byProvider = groupBy(facts, "provider")
-  const byTeam = groupBy(facts, "team")
   const tableRows = groupBy(facts, dim)
   const status = statusDistribution(t)
   const rangeLabel = RANGES[filters.range].label
@@ -52,7 +51,7 @@ export default function UsagePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Usage Analytics" description="Requests, tokens, spend and reliability across every model, provider, team and key." />
+      <PageHeader title="Usage Analytics" description="Requests, tokens and spend across every model, provider and API key. Demo data." />
       <FilterBar filters={filters} set={set} reset={reset} />
 
       {t.requests === 0 ? (
@@ -67,8 +66,8 @@ export default function UsagePage() {
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <CompactMetric label="Success rate" value={pct(t.successRate, 2)} icon={CircleCheck} tone="success" hint={`${num(t.successes)} succeeded`} />
-            <CompactMetric label="Error rate" value={pct(t.errorRate, 2)} icon={TriangleAlert} tone={t.errorRate > 1 ? "danger" : "warning"} hint={`${num(t.errors)} failed · view details`} href="/latency" />
-            <CompactMetric label="Avg latency" value={`${num(t.latency)} ms`} icon={Timer} hint="Request-weighted · view details" href="/latency" />
+            <CompactMetric label="Error rate" value={pct(t.errorRate, 2)} icon={TriangleAlert} tone={t.errorRate > 1 ? "danger" : "warning"} hint={`${num(t.errors)} failed requests`} />
+            <CompactMetric label="Avg latency" value={`${num(t.latency)} ms`} icon={Timer} hint="Request-weighted average" />
             <CompactMetric label="Time to first token" value={`${num(t.ttft)} ms`} icon={Timer} tone="gold" hint="Average across streamed responses" />
           </div>
 
@@ -120,20 +119,15 @@ export default function UsagePage() {
             <SectionCard icon={Boxes} tone="gold" title="Spend by model" description={`${rangeLabel} · top ${Math.min(8, byModel.length)}`}>
               <BarCompare data={byModel.slice(0, 8).map((m) => ({ name: m.name, cost: m.cost }))} xKey="name" horizontal series={[{ key: "cost", label: "Spend", color: "var(--chart-2)" }]} format={(v) => usd(v, 0)} height={Math.max(180, Math.min(8, byModel.length) * 38)} label="Spend by model" />
             </SectionCard>
-            <div className="grid gap-6">
-              <SectionCard icon={Users} title="Spend by team" description={rangeLabel}>
-                <BarCompare data={byTeam.map((m) => ({ name: m.name, cost: m.cost }))} xKey="name" horizontal series={[{ key: "cost", label: "Spend" }]} format={(v) => usd(v, 0)} height={Math.max(120, byTeam.length * 40)} label="Spend by team" />
-              </SectionCard>
-              <SectionCard icon={Server} title="Request status distribution" description={`${rangeLabel} · error codes are an estimated split`}>
-                <DistributionBar items={status} total={t.requests} format={num} />
-              </SectionCard>
-            </div>
+            <SectionCard icon={Server} title="Request status distribution" description={`${rangeLabel} · error codes are an estimated split`}>
+              <DistributionBar items={status} total={t.requests} format={num} />
+            </SectionCard>
           </div>
 
           <SectionCard
             icon={Coins}
             title="Usage breakdown"
-            description={`${rangeLabel} · sortable · totals match Cost Analytics for the same filters`}
+            description={`${rangeLabel} · sortable · totals match the Overview for the same range`}
             action={
               <Button variant="outline" size="sm" onClick={exportCsv}>
                 <Download /> Export CSV
@@ -145,7 +139,6 @@ export default function UsagePage() {
                 <TabsList aria-label="Group usage by">
                   <TabsTrigger value="model">By model</TabsTrigger>
                   <TabsTrigger value="provider">By provider</TabsTrigger>
-                  <TabsTrigger value="team">By team</TabsTrigger>
                   <TabsTrigger value="key">By API key</TabsTrigger>
                 </TabsList>
               </div>

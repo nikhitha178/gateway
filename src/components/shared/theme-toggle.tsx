@@ -47,11 +47,11 @@ export function ThemeToggle() {
 }
 
 /** Segmented control — used in settings and onboarding. */
-export function ThemeSegmented({ className }: { className?: string }) {
+export function ThemeSegmented({ className, iconOnly = false }: { className?: string; iconOnly?: boolean }) {
   const { theme, setTheme } = useTheme()
   const mounted = useMounted()
   return (
-    <div role="radiogroup" aria-label="Theme" className={cn("inline-flex rounded-xl bg-surface p-1", className)}>
+    <div role="radiogroup" aria-label="Theme" className={cn("inline-flex bg-surface p-1", iconOnly ? "rounded-full" : "rounded-xl", className)}>
       {options.map((o) => {
         const active = mounted && theme === o.value
         return (
@@ -61,12 +61,15 @@ export function ThemeSegmented({ className }: { className?: string }) {
             role="radio"
             aria-checked={active}
             onClick={() => setTheme(o.value)}
+            aria-label={iconOnly ? o.label : undefined}
+            title={iconOnly ? o.label : undefined}
             className={cn(
-              "inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
+              "inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground",
+              iconOnly ? "size-8 justify-center rounded-full" : "rounded-lg px-3 py-1.5",
               active && "bg-elevated text-foreground shadow-soft",
             )}
           >
-            <o.icon className="size-4" /> {o.label}
+            <o.icon className="size-4" /> {!iconOnly && o.label}
           </button>
         )
       })}

@@ -1,8 +1,7 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
-import { AlertTriangle, ArrowDownLeft, ArrowLeftRight, ArrowRight, BellRing, CalendarClock, CheckCircle2, Clock, Flame, Gift, Plus, RefreshCcw, RotateCcw, Scale, TrendingUp, Wallet } from "lucide-react"
+import { AlertTriangle, ArrowDownLeft, BellRing, CalendarClock, CheckCircle2, Clock, Flame, Gift, Plus, RefreshCcw, RotateCcw, Scale, TrendingUp, Wallet } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -11,18 +10,18 @@ import { Switch } from "@/components/ui/switch"
 import { PageHeader } from "@/components/shared/page-header"
 import { SectionCard } from "@/components/shared/section-card"
 import { StatCard } from "@/components/shared/stat-card"
-import { StatusBadge } from "@/components/shared/status-badge"
 import { EmptyState } from "@/components/shared/empty-state"
 import { IconTile, ICON_STROKE } from "@/components/shared/icon-tile"
 import { AreaTrend } from "@/components/charts/charts"
 import { TopUpDialog, type PaymentMethodOption } from "@/components/billing/top-up-dialog"
 import { PaymentMethods, type Card } from "@/components/billing/payment-methods"
-import { Amount, TransactionSheet, TxnIcon, ledgerSummary, runningBalances, typeLabel } from "@/components/billing/ledger"
+import { ledgerSummary } from "@/components/billing/ledger"
+import { TransactionHistory } from "@/components/billing/transaction-history"
 import { useAppState } from "@/providers/app-state"
 import { paymentMethods } from "@/lib/mock-data"
 import { dailySeries, filterFacts, totals } from "@/lib/analytics"
-import { CURRENT_ORG_ID, unsettledToday, usageFacts, type Transaction } from "@/lib/gateway-data"
-import { dateTimeFmt, usd } from "@/lib/format"
+import { CURRENT_ORG_ID, unsettledToday, usageFacts } from "@/lib/gateway-data"
+import { usd } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 /** Completed days covered by the ledger: 29 days ago … yesterday (today settles tonight). */
@@ -35,7 +34,6 @@ export default function WalletPage() {
   const { balance, transactions, org } = useAppState()
   const [topUpOpen, setTopUpOpen] = React.useState(false)
   const [cards, setCards] = React.useState<Card[]>(paymentMethods)
-  const [selected, setSelected] = React.useState<Transaction | null>(null)
 
   const [auto, setAuto] = React.useState({ enabled: true, threshold: "500", amount: "1000" })
   const [autoErr, setAutoErr] = React.useState<Record<string, string>>({})
@@ -44,11 +42,9 @@ export default function WalletPage() {
 
   const isDemoOrg = org.id === CURRENT_ORG_ID
   const s = ledgerSummary(transactions)
-  const balances = runningBalances(transactions)
   const reconciles = Math.abs(s.closing - balance) < 0.005
   const projected = +(balance - (isDemoOrg ? unsettledToday : 0)).toFixed(2)
   const runway = projected > 0 ? Math.floor(projected / last7Burn) : 0
-  const recent = transactions.slice(0, 5)
 
   const tone = balance < 0 ? "danger" : balance < 500 ? "warning" : "ok"
 
@@ -88,11 +84,6 @@ export default function WalletPage() {
         description={`Prepaid balance for ${org.name}. Usage is metered continuously and settled against the wallet nightly. Payments are simulated.`}
         actions={
           <>
-            <Button variant="outline" asChild>
-              <Link href="/transactions">
-                <ArrowLeftRight /> All transactions
-              </Link>
-            </Button>
             <Button onClick={() => setTopUpOpen(true)}>
               <Plus /> Top up
             </Button>
@@ -209,42 +200,6 @@ export default function WalletPage() {
             <AreaTrend data={spendSeries} xKey="date" series={[{ key: "cost", label: "Cost" }]} format={(v) => usd(v, 0)} label="Daily spend over the last 30 days" />
           </SectionCard>
 
-          <SectionCard
-            title="Recent transactions"
-            icon={ArrowLeftRight}
-            tone="navy"
-            description="The five latest ledger entries."
-            action={
-              <Button variant="ghost" size="sm" asChild>
-                <Link href="/transactions">
-                  View all <ArrowRight />
-                </Link>
-              </Button>
-            }
-          >
-            {recent.length === 0 ? (
-              <EmptyState icon={ArrowLeftRight} title="No transactions yet" description="Top up the wallet to get started." />
-            ) : (
-              <ul className="divide-y">
-                {recent.map((t) => (
-                  <li key={t.id}>
-                    <button type="button" onClick={() => setSelected(t)} className="flex w-full items-center gap-3 rounded-lg py-3 text-left transition-colors hover:bg-surface/60 focus-visible:bg-surface">
-                      <TxnIcon t={t} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">{t.description}</span>
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {typeLabel[t.type]} · {dateTimeFmt(t.date)}
-                          {t.method ? ` · ${t.method}` : ""}
-                        </span>
-                      </span>
-                      {t.status !== "completed" && <StatusBadge status={t.status} className="hidden sm:inline-flex" />}
-                      <Amount t={t} className="text-sm" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </SectionCard>
         </div>
 
         <div className="min-w-0 space-y-6">
@@ -252,6 +207,7 @@ export default function WalletPage() {
 
           <SectionCard
             title={<span id="auto-recharge" className="scroll-mt-24">Auto-recharge</span>}
+            icon={RefreshCcw}
             description="Top up automatically when your balance runs low (simulated)."
             action={<Switch checked={auto.enabled} onCheckedChange={(v) => setAuto((a) => ({ ...a, enabled: v }))} aria-label="Enable auto-recharge" />}
           >
@@ -268,6 +224,7 @@ export default function WalletPage() {
 
           <SectionCard
             title="Low-balance alerts"
+            icon={BellRing}
             description="Email owners and billing admins."
             action={<Switch checked={alerts.enabled} onCheckedChange={(v) => setAlerts((a) => ({ ...a, enabled: v }))} aria-label="Enable low-balance alerts" />}
           >
@@ -290,14 +247,15 @@ export default function WalletPage() {
           </SectionCard>
 
           <div className="flex items-start gap-3 rounded-2xl border border-dashed p-4 text-[13px] text-muted-foreground">
-            <IconTile icon={CalendarClock} tone="neutral" />
+            <IconTile icon={CalendarClock} tone="gold" />
             <p>Nothing here moves real money. Top-ups, auto-recharge and payment methods are simulated for this demo.</p>
           </div>
         </div>
       </div>
 
+      {isDemoOrg && <TransactionHistory />}
+
       <TopUpDialog open={topUpOpen} onOpenChange={setTopUpOpen} methods={methodOptions} />
-      <TransactionSheet txn={selected} orgName={org.name} balanceAfter={selected ? balances.get(selected.id) : undefined} onClose={() => setSelected(null)} />
     </div>
   )
 }

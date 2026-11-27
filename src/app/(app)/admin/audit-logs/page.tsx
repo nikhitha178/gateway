@@ -89,6 +89,8 @@ export default function AuditLogsPage() {
   const pg = usePagination(sort.sorted, 15)
   const failed = all.filter((e) => e.status === "failed").length
   const security = all.filter((e) => e.category === "security").length
+  // Only offer categories that actually occur in the log
+  const presentCategories = (Object.keys(categoryMeta) as AuditCategory[]).filter((c) => all.some((e) => e.category === c))
   const sessionEvents = auditLog.length // gateway events in app state (seed + this session)
 
   const resetPage = () => pg.setPage(1)
@@ -113,7 +115,7 @@ export default function AuditLogsPage() {
     <div className="space-y-8">
       <AdminPageHeader
         title="Audit Logs"
-        description="Every administrative and gateway change — API keys, teams, budgets, routing, guardrails, providers and billing. Actions you take in this demo are appended here live."
+        description="Administrative activity — API keys, members, organizations, providers, pricing and billing. Actions you take in this demo are added here as you go."
         actions={
           <Button variant="outline" onClick={exportCsv} disabled={!rows.length}>
             <Download /> Export CSV
@@ -122,8 +124,8 @@ export default function AuditLogsPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Events" value={all.length} hint="Gateway + admin history" icon={History} />
-        <StatCard label="Gateway events" value={sessionEvents} hint="Including this session’s actions" icon={CheckCircle2} tone="gold" />
+        <StatCard label="Events" value={all.length} hint="Workspace + admin history" icon={History} />
+        <StatCard label="Workspace events" value={sessionEvents} hint="Including this session’s actions" icon={CheckCircle2} />
         <StatCard label="Failed actions" value={failed} hint="Declined or rejected" icon={XCircle} tone={failed ? "danger" : "success"} />
         <StatCard label="Security events" value={security} hint={`${actors.length} distinct actors`} icon={ShieldAlert} tone="warning" />
       </div>
@@ -144,7 +146,7 @@ export default function AuditLogsPage() {
               <SelectTrigger className="w-full sm:w-40" aria-label="Filter by category"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All categories</SelectItem>
-                {(Object.keys(categoryMeta) as AuditCategory[]).map((c) => (
+                {presentCategories.map((c) => (
                   <SelectItem key={c} value={c}>{categoryMeta[c].label}</SelectItem>
                 ))}
               </SelectContent>
@@ -225,7 +227,7 @@ export default function AuditLogsPage() {
                 <div className="flex flex-wrap gap-2">
                   <StatusBadge tone={open.status === "success" ? "success" : "danger"}>{open.status === "success" ? "Success" : "Failed"}</StatusBadge>
                   <StatusBadge tone={categoryMeta[open.category]?.tone ?? "neutral"} dot={false}>{categoryMeta[open.category]?.label ?? open.category}</StatusBadge>
-                  <StatusBadge tone="neutral" dot={false}>{open.source === "gateway" ? "Gateway" : "Admin console"}</StatusBadge>
+                  <StatusBadge tone="neutral" dot={false}>{open.source === "gateway" ? "Workspace" : "Admin console"}</StatusBadge>
                 </div>
                 <p className="rounded-xl bg-surface p-3 text-sm">{open.description}</p>
                 <dl className="divide-y text-sm">

@@ -105,6 +105,7 @@ export function PaymentMethods({ cards, setCards }: { cards: Card[]; setCards: R
   return (
     <SectionCard
       title="Payment methods"
+      icon={CreditCard}
       description="Used for top-ups and auto-recharge."
       action={
         <Button size="sm" variant="outline" onClick={() => setAdding(true)}>

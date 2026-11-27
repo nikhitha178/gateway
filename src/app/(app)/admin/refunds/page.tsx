@@ -73,7 +73,7 @@ export default function RefundsPage() {
       </div>
 
       <SectionCard
-        title="Refund requests"
+        title="Refund requests" icon={Undo2} tone="navy"
         action={<SearchInput value={q} onChange={setQ} placeholder="Search org, reason, ID…" />}
       >
         <Tabs value={status} onValueChange={setStatus} className="relative mb-4 max-w-full overflow-x-auto">

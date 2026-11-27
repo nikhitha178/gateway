@@ -109,7 +109,7 @@ export default function ApiKeysPage() {
     <div className="space-y-8">
       <PageHeader
         title="API Keys"
-        description="Virtual keys scope access to models, teams, budgets and rate limits — without sharing provider credentials."
+        description="Create keys for your apps, choose which models each key can use, and track spend against an optional monthly budget."
         actions={<Button onClick={() => setCreateOpen(true)}><Plus /> Create key</Button>}
       />
 
@@ -122,6 +122,7 @@ export default function ApiKeysPage() {
 
       <SectionCard
         title="Virtual keys"
+        icon={KeyRound}
         description={`${filtered.length} of ${keys.length} keys`}
         action={
           <Tabs value={status} onValueChange={(v) => { setStatus(v as StatusFilter); page.setPage(1) }} className="relative max-w-full overflow-x-auto">

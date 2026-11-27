@@ -75,7 +75,7 @@ function NavLink({ item, active, showTooltip, onNavigate }: { item: NavItem; act
       <span
         className={cn(
           "grid size-6 shrink-0 place-items-center rounded-md transition-colors",
-          active ? (gold ? "bg-icon-gold-bg text-icon-gold" : "bg-icon-navy-bg text-icon-navy") : gold ? "text-icon-gold" : "text-icon-muted group-hover/nav:text-icon-navy",
+          active ? (gold ? "bg-icon-gold-bg text-icon-gold ring-1 ring-gold/30" : "icon-duo bg-icon-navy-bg text-icon-navy ring-1 ring-gold/30") : gold ? "text-icon-gold" : "text-icon-navy/75 group-hover/nav:text-icon-navy",
         )}
       >
         <item.icon className="size-[17px]" strokeWidth={ICON_STROKE} aria-hidden />
@@ -102,13 +102,14 @@ function NavLink({ item, active, showTooltip, onNavigate }: { item: NavItem; act
 export function SidebarNav({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
   const pathname = usePathname()
   const { isAdmin } = useAppState()
-  // Only the most specific matching item is active (e.g. /settings/byok must not also light up /settings).
+  // Only the most specific matching item is active (e.g. /marketplace/[id] keeps AI Marketplace active).
   const matches = allNavItems.map((i) => i.href).filter((h) => pathname === h || pathname.startsWith(h + "/"))
   const activeHref = matches.sort((a, b) => b.length - a.length)[0]
   const isActive = (href: string) => (href === "/" ? pathname === "/" : href === activeHref)
   return (
     <nav aria-label="Main" className="space-y-4">
-      <div className="space-y-0.5">
+      <div className="space-y-0.5" role="group" aria-label="Home">
+        <p className="px-2.5 pb-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase collapsed:sr-only">Home</p>
         <NavLink item={homeItem} active={isActive("/")} showTooltip={collapsed} onNavigate={onNavigate} />
       </div>
       {navGroups
@@ -185,7 +186,7 @@ export function SidebarContent({ onNavigate, onClose, collapsed = false, onToggl
           onClick={onNavigate}
           className="flex h-9 items-center gap-3 rounded-[10px] px-2.5 text-sm text-muted-foreground hover:bg-sidebar-accent hover:text-foreground collapsed:hidden"
         >
-          <LifeBuoy className="size-4 text-icon-muted" strokeWidth={ICON_STROKE} /> Getting started
+          <LifeBuoy className="size-4 text-icon-navy/75" strokeWidth={ICON_STROKE} /> Getting started
         </Link>
         {onToggle && (
           <SidebarToggle collapsed={collapsed} onToggle={onToggle} />

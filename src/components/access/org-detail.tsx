@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowLeft, ArrowRight, Building2, Info, KeyRound, Users, Wallet } from "lucide-react"
+import { ArrowLeft, ArrowRight, Building2, Info, KeyRound, Users, Wallet, BarChart3 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { SectionCard } from "@/components/shared/section-card"
@@ -11,16 +11,16 @@ import { StatusBadge, type Tone } from "@/components/shared/status-badge"
 import { IconTile } from "@/components/shared/icon-tile"
 import { DataTable, Td, Th, Tr } from "@/components/shared/data-table"
 import { AreaTrend } from "@/components/charts/charts"
-import { DetailRow, PersonAvatar, UsageBar, keyStatus, relative } from "@/components/access/shared"
+import { DetailRow, PersonAvatar, keyStatus, relative } from "@/components/access/shared"
 import { useAppState } from "@/providers/app-state"
-import { RANGES, dailySeries, filterFacts, groupBy, rangeAgo, totals, type RangeKey } from "@/lib/analytics"
+import { RANGES, dailySeries, filterFacts, rangeAgo, totals, type RangeKey } from "@/lib/analytics"
 import { CURRENT_ORG_ID } from "@/lib/gateway-data"
 import { dateFmt, initials, num, compact, usd } from "@/lib/format"
 
 const planTone: Record<string, Tone> = { Enterprise: "navy", Growth: "gold", Starter: "neutral" }
 
 export function OrgDetail({ id }: { id: string }) {
-  const { orgs, members, teams, keys, budgets } = useAppState()
+  const { orgs, members, keys } = useAppState()
   const org = orgs.find((o) => o.id === id)
   const [range, setRange] = React.useState<Extract<RangeKey, "7d" | "30d">>("30d")
   const isOwn = id === CURRENT_ORG_ID
@@ -31,7 +31,6 @@ export function OrgDetail({ id }: { id: string }) {
       series: dailySeries(filterFacts({ orgId: id, range }), rangeAgo(range)),
       period: totals(filterFacts({ orgId: id, range })),
       mtd: totals(filterFacts({ orgId: id, range: "mtd" })),
-      byTeam: new Map(groupBy(filterFacts({ orgId: id, range: "mtd" }), "team").map((g) => [g.id, g])),
     }
   }, [id, isOwn, range])
 
@@ -43,9 +42,7 @@ export function OrgDetail({ id }: { id: string }) {
     )
   }
 
-  const orgBudget = budgets.items.find((b) => b.scope === "organization" && b.targetId === id && b.period === "monthly")
   const orgMembers = isOwn ? members.items : []
-  const orgTeams = isOwn ? teams.items.filter((t) => t.orgId === id) : []
   const orgKeys = keys.filter((k) => k.orgId === id)
   const keyCounts = { active: orgKeys.filter((k) => keyStatus(k) === "active").length, revoked: orgKeys.filter((k) => keyStatus(k) === "revoked").length, expired: orgKeys.filter((k) => keyStatus(k) === "expired").length }
   const spendMtd = usage ? usage.mtd.cost : org.monthlySpend
@@ -75,8 +72,7 @@ export function OrgDetail({ id }: { id: string }) {
           </div>
           {isOwn && (
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" asChild><Link href="/members"><Users /> Members</Link></Button>
-              <Button variant="outline" asChild><Link href="/teams"><Building2 /> Teams</Link></Button>
+              <Button variant="outline" asChild><Link href="/usage">View usage <ArrowRight /></Link></Button>
               <Button asChild><Link href="/api-keys"><KeyRound /> API keys</Link></Button>
             </div>
           )}
@@ -84,9 +80,7 @@ export function OrgDetail({ id }: { id: string }) {
       </section>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Spend · month to date" value={usd(spendMtd)} icon={Wallet} hint={orgBudget ? `of ${usd(orgBudget.amount, 0)} monthly budget` : "No organization budget"}>
-          {orgBudget && <UsageBar value={spendMtd} max={orgBudget.amount} />}
-        </StatCard>
+        <StatCard label="Spend · month to date" value={usd(spendMtd)} icon={Wallet} hint={isOwn ? "Nov 1 – today, all API keys" : "Platform catalogue figure"} />
         <StatCard label="Wallet balance" value={<span className={org.balance < 0 ? "text-danger" : undefined}>{usd(org.balance)}</span>} icon={Wallet} tone={org.balance < 0 ? "danger" : "navy"} hint={org.balance < 0 ? "Requests paused" : "Prepaid"} />
         <StatCard label="Members" value={isOwn ? orgMembers.filter((m) => m.status === "active").length : org.members} icon={Users} hint={isOwn ? `${orgMembers.filter((m) => m.status === "invited").length} pending invites` : `Owner: ${org.owner}`} />
         <StatCard label="Active API keys" value={isOwn ? keyCounts.active : "—"} icon={KeyRound} hint={isOwn ? `${keyCounts.revoked} revoked · ${keyCounts.expired} expired` : "Visible to the organization only"} />
@@ -95,14 +89,14 @@ export function OrgDetail({ id }: { id: string }) {
       {!isOwn && (
         <div className="flex items-start gap-3 rounded-2xl border bg-info-soft/50 p-4 text-sm">
           <Info className="mt-0.5 size-4 shrink-0 text-info" />
-          <p className="text-muted-foreground">Detailed usage, members, teams and keys are available for your own organization in this demo. Figures above for {org.name} come from the platform catalogue.</p>
+          <p className="text-muted-foreground">Detailed usage, members and API keys are available for your own organization in this demo. Figures above for {org.name} come from the platform catalogue.</p>
         </div>
       )}
 
       <div className="grid gap-6 xl:grid-cols-3">
         <SectionCard
           className="xl:col-span-2"
-          title="Usage overview"
+          title="Usage overview" icon={BarChart3} tone="navy"
           description={usage ? `${RANGES[range].label} · ${compact(usage.period.requests)} requests · ${usd(usage.period.cost)}` : "Catalogue figures only"}
           action={
             usage && (
@@ -139,35 +133,40 @@ export function OrgDetail({ id }: { id: string }) {
             <DetailRow label="Plan">{org.plan}</DetailRow>
             <DetailRow label="Country">{org.country}</DetailRow>
             <DetailRow label="Created">{dateFmt(org.created)}</DetailRow>
-            <DetailRow label="Monthly budget">{orgBudget ? `${usd(orgBudget.amount, 0)} · ${orgBudget.enforcement} limit` : "Not set"}</DetailRow>
+            <DetailRow label="Wallet balance">{usd(org.balance)}</DetailRow>
           </dl>
-          {isOwn && (
-            <Button variant="ghost" size="sm" asChild className="mt-3 -ml-2">
-              <Link href="/budgets">Manage budgets <ArrowRight /></Link>
-            </Button>
-          )}
         </SectionCard>
       </div>
 
-      {isOwn && usage && (
-        <div className="grid gap-6 xl:grid-cols-2">
-          <SectionCard title="Teams" description="Month-to-date spend against each team’s budget" icon={Users} tone="navy" action={<Button variant="ghost" size="sm" asChild><Link href="/teams">All teams <ArrowRight /></Link></Button>}>
-            <ul className="space-y-4">
-              {orgTeams.map((t) => {
-                const spend = usage.byTeam.get(t.id)?.cost ?? 0
-                return (
-                  <li key={t.id} className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-sm">
-                      <span className="flex items-center gap-2 font-medium"><span className="size-2 rounded-full" style={{ background: t.color }} />{t.name}{t.status === "disabled" && <StatusBadge status="disabled" />}</span>
-                      <span className="tabular">{usd(spend)} <span className="text-muted-foreground">/ {usd(t.monthlyBudget, 0)}</span></span>
-                    </div>
-                    <UsageBar value={spend} max={t.monthlyBudget} />
-                  </li>
-                )
-              })}
-            </ul>
+      {isOwn && (
+        <div className="grid gap-6 xl:grid-cols-3">
+          <SectionCard className="xl:col-span-2" title="Members" description={`${orgMembers.length} people · roles and account access`} icon={Users} tone="navy">
+            <DataTable minWidth={520}>
+              <thead>
+                <tr>
+                  <Th>Member</Th>
+                  <Th>Role</Th>
+                  <Th>Last active</Th>
+                  <Th>Status</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {orgMembers.map((m) => (
+                  <Tr key={m.id}>
+                    <Td>
+                      <div className="flex items-center gap-3">
+                        <PersonAvatar name={m.name} />
+                        <div className="min-w-0"><div className="font-medium">{m.name}</div><div className="text-xs text-muted-foreground">{m.email}</div></div>
+                      </div>
+                    </Td>
+                    <Td>{m.role}</Td>
+                    <Td className="text-muted-foreground">{m.status === "invited" ? "—" : relative(m.lastActive)}</Td>
+                    <Td><StatusBadge tone={m.status === "invited" ? "info" : "success"}>{m.status === "invited" ? "Invited" : "Active"}</StatusBadge></Td>
+                  </Tr>
+                ))}
+              </tbody>
+            </DataTable>
           </SectionCard>
-
           <SectionCard title="API key summary" icon={KeyRound} tone="navy" action={<Button variant="ghost" size="sm" asChild><Link href="/api-keys">Manage keys <ArrowRight /></Link></Button>}>
             <div className="mb-4 grid grid-cols-3 gap-3 text-center">
               {[
@@ -192,38 +191,6 @@ export function OrgDetail({ id }: { id: string }) {
             </ul>
           </SectionCard>
         </div>
-      )}
-
-      {isOwn && (
-        <SectionCard title="Members" description={`${orgMembers.length} people`} icon={Users} tone="navy" action={<Button variant="ghost" size="sm" asChild><Link href="/members">Members & permissions <ArrowRight /></Link></Button>}>
-          <DataTable minWidth={640}>
-            <thead>
-              <tr>
-                <Th>Member</Th>
-                <Th>Role</Th>
-                <Th>Teams</Th>
-                <Th>Last active</Th>
-                <Th>Status</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {orgMembers.map((m) => (
-                <Tr key={m.id}>
-                  <Td>
-                    <div className="flex items-center gap-3">
-                      <PersonAvatar name={m.name} />
-                      <div className="min-w-0"><div className="font-medium">{m.name}</div><div className="text-xs text-muted-foreground">{m.email}</div></div>
-                    </div>
-                  </Td>
-                  <Td>{m.role}</Td>
-                  <Td className="text-muted-foreground">{m.teamIds.map((t) => teams.get(t)?.name).filter(Boolean).join(", ") || "—"}</Td>
-                  <Td className="text-muted-foreground">{m.status === "invited" ? "—" : relative(m.lastActive)}</Td>
-                  <Td><StatusBadge tone={m.status === "invited" ? "info" : "success"}>{m.status === "invited" ? "Invited" : "Active"}</StatusBadge></Td>
-                </Tr>
-              ))}
-            </tbody>
-          </DataTable>
-        </SectionCard>
       )}
     </div>
   )

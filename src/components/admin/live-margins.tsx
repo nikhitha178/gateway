@@ -20,7 +20,7 @@ type Row = GroupRow & { marginPct: number }
 const rowsFor = (dim: Dimension): Row[] => groupBy(facts, dim).map((g) => ({ ...g, marginPct: g.cost ? (g.margin / g.cost) * 100 : 0 }))
 
 /**
- * Month-to-date margins computed from the same usage facts as Usage & Cost Analytics:
+ * Month-to-date margins computed from the same usage facts as Usage and the Overview:
  * revenue = customer cost, provider cost = upstream base price, margin = the difference.
  */
 export function LiveMargins() {
@@ -33,7 +33,7 @@ export function LiveMargins() {
             This month · live demo usage
           </h2>
           <p className="text-sm text-muted-foreground">
-            {RANGES.mtd.label} ({rangeCaption("mtd")}), computed from metered requests — reconciles with Usage and Cost Analytics.
+            {RANGES.mtd.label} ({rangeCaption("mtd")}), computed from metered requests — reconciles with Usage and the Overview.
           </p>
         </div>
         <StatusBadge tone="gold" dot={false}>Demo traffic · Northwind Labs</StatusBadge>

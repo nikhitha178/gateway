@@ -175,6 +175,7 @@ export default function InvoicesPage() {
 
         <SectionCard
           title="Billing details"
+          icon={Building2}
           description="Shown on every invoice."
           action={<Button size="sm" variant="outline" onClick={() => setEditOpen(true)}><Pencil /> Edit</Button>}
           className="h-fit"

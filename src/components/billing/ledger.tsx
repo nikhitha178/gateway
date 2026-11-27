@@ -60,7 +60,7 @@ export function TxnIcon({ t }: { t: Transaction }) {
           : t.type === "refund"
             ? { icon: RotateCcw, cls: "bg-info-soft text-info" }
             : t.type === "adjustment"
-              ? { icon: SlidersHorizontal, cls: "bg-surface text-icon-muted" }
+              ? { icon: SlidersHorizontal, cls: "bg-icon-navy-bg text-icon-navy" }
               : { icon: ArrowUpRight, cls: "bg-icon-navy-bg text-icon-navy" }
   return (
     <span className={cn("grid size-7 shrink-0 place-items-center rounded-lg", cfg.cls)} aria-hidden>

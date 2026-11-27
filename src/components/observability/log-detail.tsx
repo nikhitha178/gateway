@@ -10,7 +10,7 @@ import { CopyButton } from "@/components/shared/copy-button"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { ProviderAvatar } from "@/components/shared/provider-avatar"
 import { IconTile } from "@/components/shared/icon-tile"
-import { routingConfigs, strategyMeta, teamById, type RequestLog } from "@/lib/gateway-data"
+import { routingConfigs, strategyMeta, type RequestLog } from "@/lib/gateway-data"
 import { modelById, providerById } from "@/lib/mock-data"
 import { dateTimeFmt, num, usd } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -73,7 +73,6 @@ export function LogDetail({ log, onOpenChange }: { log: RequestLog | null; onOpe
                     <CopyButton value={log.keyId} size="icon-xs" label="Key ID copied" />
                   </span>
                 </Row>
-                <Row label="Team">{teamById(log.teamId)?.name ?? "—"}</Row>
               </Section>
 
               <Section title="Model & provider">
@@ -123,13 +122,13 @@ export function LogDetail({ log, onOpenChange }: { log: RequestLog | null; onOpe
                   </li>
                   {log.fallbackFrom && (
                     <>
-                      <ArrowRight className="size-3.5 text-muted-foreground" aria-hidden />
+                      <ArrowRight className="size-3.5 text-icon-gold" aria-hidden />
                       <li className="inline-flex items-center gap-1.5 rounded-lg bg-danger-soft px-2.5 py-1.5 text-danger">
                         <CircleX className="size-3.5" aria-hidden /> {modelById(log.fallbackFrom)?.name}
                       </li>
                     </>
                   )}
-                  <ArrowRight className="size-3.5 text-muted-foreground" aria-hidden />
+                  <ArrowRight className="size-3.5 text-icon-gold" aria-hidden />
                   <li className={cn("inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5", ok ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>
                     {ok ? <CircleCheck className="size-3.5" aria-hidden /> : <CircleX className="size-3.5" aria-hidden />} {model.name}
                   </li>
@@ -148,7 +147,7 @@ export function LogDetail({ log, onOpenChange }: { log: RequestLog | null; onOpe
 
               <section className="space-y-3 rounded-xl border border-dashed p-4">
                 <div className="flex items-start gap-3">
-                  <IconTile icon={EyeOff} tone="neutral" />
+                  <IconTile icon={EyeOff} tone="navy" />
                   <div className="min-w-0 flex-1 space-y-1">
                     <p className="text-sm font-medium">Prompt and response content not logged</p>
                     <p className="text-xs text-muted-foreground">Content logging is off for this organization. Only metadata, token counts and cost are retained. In this demo no real content exists.</p>

@@ -10,7 +10,6 @@ const snippets = {
   -H "Content-Type: application/json" \\
   -d '{
     "model": "claude-sonnet",
-    "fallbacks": ["gpt-4o", "gemini-flash"],
     "messages": [
       { "role": "user", "content": "Summarise our Q3 usage" }
     ]
@@ -21,7 +20,6 @@ const client = new Peafox({ apiKey: process.env.PEAFOX_API_KEY })
 
 const reply = await client.chat.completions.create({
   model: "claude-sonnet",
-  fallbacks: ["gpt-4o", "gemini-flash"],
   messages: [{ role: "user", content: "Summarise our Q3 usage" }],
 })`,
   python: `from peafox import Peafox
@@ -30,7 +28,6 @@ client = Peafox()  # reads PEAFOX_API_KEY
 
 reply = client.chat.completions.create(
     model="claude-sonnet",
-    fallbacks=["gpt-4o", "gemini-flash"],
     messages=[{"role": "user", "content": "Summarise our Q3 usage"}],
 )`,
 }

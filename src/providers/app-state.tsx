@@ -3,28 +3,16 @@
 import * as React from "react"
 import { currentUser, orgs as seedOrgs, type Org } from "@/lib/mock-data"
 import {
-  budgets as seedBudgets,
-  byokCredentials as seedByok,
-  deployments as seedDeployments,
   gatewayAudit as seedAudit,
-  guardrails as seedGuardrails,
   members as seedMembers,
   providerConfigs as seedProviders,
-  rateLimits as seedRateLimits,
-  routingConfigs as seedRoutes,
   settledBalance,
   teams as seedTeams,
   transactions as seedTxns,
   virtualKeys as seedKeys,
-  type Budget,
-  type ByokCredential,
-  type Deployment,
   type GatewayAuditEvent,
-  type Guardrail,
   type Member,
   type ProviderConfig,
-  type RateLimit,
-  type RoutingConfig,
   type Team,
   type Transaction,
   type VirtualKey,
@@ -86,12 +74,6 @@ interface AppState {
   providers: Collection<ProviderConfig>
   teams: Collection<Team>
   members: Collection<Member>
-  deployments: Collection<Deployment>
-  routes: Collection<RoutingConfig>
-  budgets: Collection<Budget>
-  rateLimits: Collection<RateLimit>
-  guardrails: Collection<Guardrail>
-  byok: Collection<ByokCredential>
 
   // audit trail
   auditLog: GatewayAuditEvent[]
@@ -125,12 +107,6 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const providers = useCollection<ProviderConfig>(seedProviders)
   const teams = useCollection<Team>(seedTeams)
   const members = useCollection<Member>(seedMembers)
-  const deployments = useCollection<Deployment>(seedDeployments)
-  const routes = useCollection<RoutingConfig>(seedRoutes)
-  const budgets = useCollection<Budget>(seedBudgets)
-  const rateLimits = useCollection<RateLimit>(seedRateLimits)
-  const guardrails = useCollection<Guardrail>(seedGuardrails)
-  const byok = useCollection<ByokCredential>(seedByok)
 
   const org = orgList.find((o) => o.id === orgId) ?? orgList[0]
 
@@ -197,12 +173,6 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     providers,
     teams,
     members,
-    deployments,
-    routes,
-    budgets,
-    rateLimits,
-    guardrails,
-    byok,
 
     auditLog,
     audit,

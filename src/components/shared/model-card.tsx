@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Coins, Gauge, Layers, Server, Sparkles } from "lucide-react"
+import { Coins, Gauge, Layers, Sparkles } from "lucide-react"
 import { providerById, type Model } from "@/lib/mock-data"
 import { ProviderAvatar } from "@/components/shared/provider-avatar"
 import { StatusBadge } from "@/components/shared/status-badge"
@@ -8,8 +8,7 @@ import { categoryIcons } from "@/components/shared/category-icons"
 import { tokens, usd } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
-/** `deployed` marks models that have an enabled deployment in the organization’s gateway. */
-export function ModelCard({ model, className, action, deployed }: { model: Model; className?: string; action?: React.ReactNode; deployed?: boolean }) {
+export function ModelCard({ model, className, action }: { model: Model; className?: string; action?: React.ReactNode }) {
   const provider = providerById(model.providerId)
   const perToken = model.outputPrice > 0
   const CatIcon = categoryIcons[model.category]
@@ -40,17 +39,6 @@ export function ModelCard({ model, className, action, deployed }: { model: Model
         <StatusBadge status={model.availability} />
       </div>
       <p className="line-clamp-2 min-h-10 text-sm text-muted-foreground">{model.description}</p>
-      {deployed !== undefined && (
-        <div className="relative z-10 -mt-1">
-          {deployed ? (
-            <Link href="/models" className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-medium text-success hover:underline">
-              <Server className="size-3" strokeWidth={ICON_STROKE} aria-hidden /> Deployed in your gateway
-            </Link>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Not deployed</span>
-          )}
-        </div>
-      )}
       <div className="flex flex-wrap gap-1.5">
         {model.categories.map((c, i) => (
           <span key={c} className={cn("inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium", i === 0 ? "bg-icon-gold-bg text-foreground" : "bg-surface text-muted-foreground")}>
