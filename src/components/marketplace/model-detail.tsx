@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowLeft, Check, Heart, Play, Server, Layers, Sparkles, Calculator, Terminal, Gauge } from "lucide-react"
+import { Activity, ArrowLeft, ArrowRight, Calculator, Check, Gauge, Heart, Layers, Play, Server, Sparkles, Terminal } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -13,13 +13,39 @@ import { StatusBadge } from "@/components/shared/status-badge"
 import { ProviderAvatar } from "@/components/shared/provider-avatar"
 import { CopyButton } from "@/components/shared/copy-button"
 import { LineTrend } from "@/components/charts/charts"
-import { modelById, models, providerById, usageDaily } from "@/lib/mock-data"
+import { modelById, models, providerById } from "@/lib/mock-data"
+import { filterFacts, totals, usageDaily } from "@/lib/analytics"
+import { useAppState } from "@/providers/app-state"
 import { compact, dateFmt, num, tokens, usd } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
-const ENDPOINT = "https://api.peafox.ai/v1/chat/completions"
+const BASE_URL = "https://api.peafox.ai/v1"
+const ENDPOINT = `${BASE_URL}/chat/completions`
 
-function snippets(id: string) {
+/** Example requests through the Peafox gateway, addressed by the model's public alias. */
+function snippets(id: string, embeddings: boolean) {
+  if (embeddings)
+    return {
+      curl: `curl ${BASE_URL}/embeddings \\
+  -H "Authorization: Bearer $PEAFOX_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{ "model": "${id}", "input": "The quick brown fox" }'`,
+      python: `import os
+from openai import OpenAI
+
+client = OpenAI(base_url="${BASE_URL}", api_key=os.environ["PEAFOX_API_KEY"])
+emb = client.embeddings.create(model="${id}", input="The quick brown fox")
+print(len(emb.data[0].embedding))`,
+      javascript: `const res = await fetch("${BASE_URL}/embeddings", {
+  method: "POST",
+  headers: {
+    Authorization: \`Bearer \${process.env.PEAFOX_API_KEY}\`,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({ model: "${id}", input: "The quick brown fox" }),
+})
+const { data } = await res.json()`,
+    }
   return {
     curl: `curl ${ENDPOINT} \\
   -H "Authorization: Bearer $PEAFOX_API_KEY" \\
@@ -71,20 +97,29 @@ export function ModelDetail({ modelId }: { modelId: string }) {
   const [favourite, setFavourite] = React.useState(false)
   const [inputM, setInputM] = React.useState(50)
   const [outputM, setOutputM] = React.useState(10)
-  const code = snippets(model.id)
+  const { deployments } = useAppState()
+  const modelDeployments = deployments.items.filter((d) => d.modelId === model.id)
+  const enabledDeployment = modelDeployments.find((d) => d.status === "enabled")
+  const alias = enabledDeployment?.publicName ?? model.id
+  const code = snippets(alias, model.category === "Embeddings")
+  const mtd = React.useMemo(() => totals(filterFacts({ range: "mtd", modelId: model.id })), [model.id])
   const hasOutput = model.outputPrice > 0
 
   const estimate = inputM * model.inputPrice + (hasOutput ? outputM * model.outputPrice : 0)
-  const similar = models.filter((m) => m.id !== model.id && m.categories.includes(model.category)).slice(0, 4)
+  const similar = models
+    .filter((m) => m.id !== model.id && m.categories.includes(model.category))
+    .sort((a, b) => Number(b.providerId === model.providerId) - Number(a.providerId === model.providerId) || b.popularity - a.popularity)
+    .slice(0, 4)
   const latencySeries = usageDaily.map((d) => ({ date: d.date, p50: Math.round((d.latency / 520) * model.latency), p95: Math.round(((d.latency / 520) * model.latency * provider.latencyP95) / provider.latencyP50) }))
 
   const useModel = async () => {
     try {
-      await navigator.clipboard.writeText(model.id)
+      await navigator.clipboard.writeText(alias)
     } catch {
       // ignore — demo only
     }
-    toast.success(`${model.name} is ready to use`, { description: `Model ID “${model.id}” copied to clipboard.` })
+    if (enabledDeployment) toast.success(`${model.name} is ready to use`, { description: `Model alias “${alias}” copied to clipboard.` })
+    else toast(`${model.name} isn’t deployed yet`, { description: "Model ID copied. Add a deployment under Models & Deployments to route traffic to it." })
   }
 
   return (
@@ -142,7 +177,7 @@ export function ModelDetail({ modelId }: { modelId: string }) {
                   <Spec label="Latency (p50)" value={`${num(model.latency)} ms`} />
                   <Spec label="Throughput" value={model.throughput ? `${model.throughput} tok/s` : "—"} />
                   <Spec label="Released" value={dateFmt(model.released)} />
-                  <Spec label="Popularity" value={`${model.popularity}/100`} />
+                  <Spec label="Model type" value={model.category} />
                 </dl>
               </SectionCard>
               <SectionCard title="Capabilities" icon={Sparkles} tone="gold">
@@ -207,7 +242,16 @@ export function ModelDetail({ modelId }: { modelId: string }) {
             </TabsContent>
 
             <TabsContent value="api">
-              <SectionCard title="Quick start" icon={Terminal} tone="navy" description="Peafox is OpenAI-compatible. Swap the base URL and model ID.">
+              <SectionCard
+                title="Quick start"
+                icon={Terminal}
+                tone="navy"
+                description={
+                  <>
+                    OpenAI-compatible request through the Peafox gateway using the alias <span className="font-mono text-foreground">{alias}</span>. Example only — demo keys can’t call real models.
+                  </>
+                }
+              >
                 <Tabs defaultValue="curl" className="gap-3">
                   <TabsList aria-label="Code language">
                     <TabsTrigger value="curl">cURL</TabsTrigger>
@@ -218,7 +262,7 @@ export function ModelDetail({ modelId }: { modelId: string }) {
                     <TabsContent key={lang} value={lang}>
                       <div className="relative rounded-xl bg-surface">
                         <CopyButton value={code[lang]} label="Snippet copied" className="absolute top-2 right-2" />
-                        <pre className="overflow-x-auto p-4 pr-12 font-mono text-[13px] leading-relaxed"><code>{code[lang]}</code></pre>
+                        <pre className="relative overflow-x-auto p-4 pr-12 font-mono text-[13px] leading-relaxed"><code>{code[lang]}</code></pre>
                       </div>
                     </TabsContent>
                   ))}
@@ -227,7 +271,7 @@ export function ModelDetail({ modelId }: { modelId: string }) {
             </TabsContent>
 
             <TabsContent value="performance">
-              <SectionCard title="Latency" icon={Gauge} tone="navy" description="p50 and p95, last 30 days (ms)">
+              <SectionCard title="Latency" icon={Gauge} tone="navy" description="Simulated p50 and p95, last 30 days (ms)">
                 <LineTrend data={latencySeries} xKey="date" series={[{ key: "p50", label: "p50" }, { key: "p95", label: "p95" }]} format={(v) => `${compact(v)}`} label="Latency trend" />
                 <dl className="mt-6 grid gap-3 sm:grid-cols-3">
                   <Spec label="Provider uptime (30d)" value={`${provider.uptime}%`} />
@@ -240,6 +284,57 @@ export function ModelDetail({ modelId }: { modelId: string }) {
         </div>
 
         <aside className="min-w-0 space-y-6">
+          <SectionCard
+            title="In your gateway"
+            icon={Activity}
+            tone={enabledDeployment ? "success" : "neutral"}
+            action={
+              <Button variant="ghost" size="sm" asChild className="text-muted-foreground">
+                <Link href="/models">
+                  Deployments <ArrowRight />
+                </Link>
+              </Button>
+            }
+          >
+            {modelDeployments.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Not deployed. Add a deployment to route requests to this model.</p>
+            ) : (
+              <ul className="space-y-2">
+                {modelDeployments.map((d) => (
+                  <li key={d.id} className="flex items-center justify-between gap-2 text-sm">
+                    <span className="min-w-0 truncate font-mono text-xs">{d.name}</span>
+                    {d.status === "disabled" ? (
+                      <StatusBadge tone="neutral">Disabled</StatusBadge>
+                    ) : (
+                      <StatusBadge tone={d.health === "healthy" ? "success" : d.health === "degraded" ? "warning" : "danger"}>{d.health === "healthy" ? "Healthy" : d.health === "degraded" ? "Degraded" : "Down"}</StatusBadge>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-4 border-t pt-4">
+              <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">Your usage · month to date</p>
+              {mtd.requests === 0 ? (
+                <p className="mt-2 text-sm text-muted-foreground">No requests this month.</p>
+              ) : (
+                <dl className="mt-2 grid grid-cols-3 gap-2 text-sm">
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Requests</dt>
+                    <dd className="font-semibold tabular">{compact(mtd.requests)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Tokens</dt>
+                    <dd className="font-semibold tabular">{compact(mtd.tokens)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted-foreground">Spend</dt>
+                    <dd className="font-semibold tabular">{usd(mtd.cost)}</dd>
+                  </div>
+                </dl>
+              )}
+            </div>
+          </SectionCard>
+
           <SectionCard title="Provider" icon={Server} tone="navy">
             <div className="flex items-center gap-3">
               <ProviderAvatar providerId={provider.id} />
@@ -264,9 +359,9 @@ export function ModelDetail({ modelId }: { modelId: string }) {
             </dl>
           </SectionCard>
 
-          <SectionCard title="Similar models" icon={Sparkles} tone="gold">
+          <SectionCard title="Related models" icon={Sparkles} tone="gold">
             {similar.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No similar models yet.</p>
+              <p className="text-sm text-muted-foreground">No related models yet.</p>
             ) : (
               <ul className="-my-2 divide-y">
                 {similar.map((m) => (
@@ -286,7 +381,7 @@ export function ModelDetail({ modelId }: { modelId: string }) {
           </SectionCard>
 
           <div className="flex items-center gap-2 rounded-2xl bg-surface p-4 text-xs text-muted-foreground">
-            <Server className="size-4 shrink-0" /> Requests are routed through Peafox with automatic provider failover.
+            <Server className="size-4 shrink-0" /> Add this model to a routing configuration to give it automatic fallbacks.
           </div>
         </aside>
       </div>

@@ -17,16 +17,48 @@ import { FormField } from "@/components/shared/form-field"
 import { DataTable, Td, Th, Tr } from "@/components/shared/data-table"
 import { Pagination, usePagination } from "@/components/shared/pagination"
 import { SortHeader, useSort } from "@/components/shared/sortable"
-import { InvoiceView, type BillingDetails } from "@/components/billing/invoice-view"
+import { InvoiceView, type BillingDetails, type InvoiceRecord } from "@/components/billing/invoice-view"
 import { useAppState } from "@/providers/app-state"
-import { invoices as seedInvoices, NOW, type Invoice } from "@/lib/mock-data"
-import { dateFmt, usd } from "@/lib/format"
+import { invoices as seedInvoices, NOW } from "@/lib/mock-data"
+import { downloadCsv, filterFacts, groupBy, totals } from "@/lib/analytics"
+import { compact, dateFmt, usd } from "@/lib/format"
 
-type StatusFilter = "all" | Invoice["status"]
+const r2 = (n: number) => Math.round(n * 100) / 100
+
+/** The current period is a draft whose amount is the month-to-date metered spend. */
+function draftInvoice(): InvoiceRecord {
+  const facts = filterFacts({ range: "mtd" })
+  const mtd = totals(facts)
+  const byModel = groupBy(facts, "model")
+  const top = byModel.slice(0, 4)
+  const rest = byModel.slice(4)
+  const other = r2(mtd.cost - top.reduce((s, g) => s + g.cost, 0))
+  const base = seedInvoices[0]
+  const periodStart = new Date(Date.UTC(new Date(NOW).getUTCFullYear(), new Date(NOW).getUTCMonth(), 1)).toISOString()
+  const issueOn = new Date(Date.UTC(new Date(NOW).getUTCFullYear(), new Date(NOW).getUTCMonth() + 1, 1)).toISOString()
+  const due = new Date(new Date(issueOn).getTime() + 14 * 86_400_000).toISOString()
+  return {
+    ...base,
+    period: `${base.period} · month to date`,
+    issued: issueOn,
+    due,
+    periodStart,
+    amount: mtd.cost,
+    tax: r2(mtd.cost * 0.08),
+    status: "draft",
+    items: [
+      ...top.map((g) => ({ description: `${g.name} — usage`, quantity: `${compact(g.tokens)} tokens`, amount: g.cost })),
+      ...(rest.length ? [{ description: `Other models (${rest.length})`, quantity: `${compact(rest.reduce((s, g) => s + g.tokens, 0))} tokens`, amount: other }] : []),
+    ],
+  }
+}
+const initialInvoices: InvoiceRecord[] = [draftInvoice(), ...seedInvoices.slice(1)]
+
+type StatusFilter = "all" | InvoiceRecord["status"]
 
 export default function InvoicesPage() {
   const { org } = useAppState()
-  const [list, setList] = React.useState<Invoice[]>(seedInvoices)
+  const [list, setList] = React.useState<InvoiceRecord[]>(initialInvoices)
   const [query, setQuery] = React.useState("")
   const [status, setStatus] = React.useState<StatusFilter>("all")
   const [openId, setOpenId] = React.useState<string | null>(null)
@@ -52,7 +84,7 @@ export default function InvoicesPage() {
   const outstanding = withTotal.filter((i) => i.status === "open" || i.status === "overdue")
   const outstandingSum = outstanding.reduce((s, i) => s + i.total, 0)
   const paidYtd = withTotal.filter((i) => i.status === "paid" && i.period.endsWith("2026")).reduce((s, i) => s + i.total, 0)
-  const nextInvoice = new Date(Date.UTC(new Date(NOW).getUTCFullYear(), new Date(NOW).getUTCMonth() + 1, 1)).toISOString()
+  const draft = withTotal.find((i) => i.status === "draft")
 
   const current = withTotal.find((i) => i.id === openId) ?? null
 
@@ -68,12 +100,26 @@ export default function InvoicesPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Invoices" description="Monthly statements for usage and platform fees." actions={<Button variant="outline" onClick={() => toast("Export started", { description: "Demo — CSV export is not generated." })}><Download /> Export CSV</Button>} />
+      <PageHeader
+        title="Invoices"
+        description="Monthly statements for metered usage. The current month is a draft that grows with usage and is issued on the 1st."
+        actions={
+          <Button
+            variant="outline"
+            onClick={() => {
+              downloadCsv("peafox-invoices.csv", sort.sorted.map((i) => ({ number: i.number, period: i.period, issued: i.issued, due: i.due, status: i.status, subtotal_usd: i.amount.toFixed(2), tax_usd: i.tax.toFixed(2), total_usd: i.total.toFixed(2) })))
+              toast.success("CSV exported", { description: `${sort.sorted.length} invoices.` })
+            }}
+          >
+            <Download /> Export CSV
+          </Button>
+        }
+      />
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Outstanding" value={usd(outstandingSum)} hint={`${outstanding.length} invoice${outstanding.length === 1 ? "" : "s"} unpaid`} icon={AlertCircle} tone="warning" />
         <StatCard label="Paid this year" value={usd(paidYtd)} hint="Including tax" icon={CheckCircle2} tone="success" />
-        <StatCard label="Next invoice" value={dateFmt(nextInvoice)} hint="Issued automatically" icon={CalendarDays} />
+        <StatCard label="Next invoice" value={draft ? dateFmt(draft.issued) : "—"} hint={draft ? `Draft so far ${usd(draft.total)} incl. tax` : "Issued automatically"} icon={CalendarDays} tone="gold" />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-3">
@@ -86,6 +132,7 @@ export default function InvoicesPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All statuses</SelectItem>
+                <SelectItem value="draft">Draft</SelectItem>
                 <SelectItem value="paid">Paid</SelectItem>
                 <SelectItem value="open">Open</SelectItem>
                 <SelectItem value="overdue">Overdue</SelectItem>
@@ -113,7 +160,7 @@ export default function InvoicesPage() {
                     <Tr key={i.id} onClick={() => setOpenId(i.id)} label={`Open invoice ${i.number}`}>
                       <Td className="font-mono text-[13px] font-medium">{i.number}</Td>
                       <Td>{i.period}</Td>
-                      <Td className="text-muted-foreground">{dateFmt(i.issued)}</Td>
+                      <Td className="text-muted-foreground">{i.status === "draft" ? <span title="Issue date">Issues {dateFmt(i.issued)}</span> : dateFmt(i.issued)}</Td>
                       <Td className="text-muted-foreground">{dateFmt(i.due)}</Td>
                       <Td><StatusBadge status={i.status} /></Td>
                       <Td align="right" className="font-medium">{usd(i.total)}</Td>
@@ -154,6 +201,11 @@ export default function InvoicesPage() {
               </SheetHeader>
               <div className="px-4">
                 <InvoiceView invoice={current} billing={billing} />
+                {current.status === "draft" && (
+                  <p className="mt-4 flex items-start gap-2 rounded-xl bg-icon-gold-bg p-3 text-sm text-muted-foreground">
+                    <FileText className="mt-0.5 size-4 shrink-0 text-icon-gold" /> Draft — amounts equal month-to-date metered spend and update daily. The final invoice is issued on {dateFmt(current.issued)}.
+                  </p>
+                )}
                 {current.status === "overdue" && (
                   <p className="mt-4 flex items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm text-danger">
                     <AlertCircle className="mt-0.5 size-4 shrink-0" /> This invoice is past due. Pay now to avoid service interruption.

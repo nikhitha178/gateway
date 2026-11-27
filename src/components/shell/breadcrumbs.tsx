@@ -4,14 +4,19 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ChevronRight, House } from "lucide-react"
 import { segmentLabels } from "@/components/shell/nav-config"
-import { modelById } from "@/lib/mock-data"
+import { modelById, orgs } from "@/lib/mock-data"
+import { teams } from "@/lib/gateway-data"
 
 export function useCrumbs() {
   const pathname = usePathname()
   const segments = pathname.split("/").filter(Boolean)
   return segments.map((seg, i) => {
     const href = "/" + segments.slice(0, i + 1).join("/")
-    const label = segmentLabels[seg] ?? modelById(seg)?.name ?? decodeURIComponent(seg)
+    // A model page shows the model's name in its own identity card, so the toolbar says
+    // "Model details" rather than repeating the name.
+    const label =
+      segmentLabels[seg] ??
+      (modelById(seg) ? "Model details" : orgs.find((o) => o.id === seg)?.name ?? teams.find((t) => t.id === seg)?.name ?? decodeURIComponent(seg))
     // "/admin" has no page of its own — point it at the first admin screen
     return { href: seg === "admin" ? "/admin/pricing" : href, label }
   })

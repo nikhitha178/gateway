@@ -3,6 +3,9 @@ import { StatusBadge } from "@/components/shared/status-badge"
 import type { Invoice } from "@/lib/mock-data"
 import { dateFmt, usd } from "@/lib/format"
 
+/** An invoice as shown in the UI — the current month can be a "draft". */
+export type InvoiceRecord = Omit<Invoice, "status"> & { status: Invoice["status"] | "draft"; periodStart?: string }
+
 export interface BillingDetails {
   company: string
   email: string
@@ -13,7 +16,7 @@ export interface BillingDetails {
 }
 
 /** Printable-looking invoice document. */
-export function InvoiceView({ invoice, billing }: { invoice: Invoice; billing: BillingDetails }) {
+export function InvoiceView({ invoice, billing }: { invoice: InvoiceRecord; billing: BillingDetails }) {
   const subtotal = invoice.amount
   const total = subtotal + invoice.tax
   return (
@@ -43,7 +46,7 @@ export function InvoiceView({ invoice, billing }: { invoice: Invoice; billing: B
         </div>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-1 sm:text-right">
           <dt className="text-muted-foreground">Period</dt><dd className="font-medium">{invoice.period}</dd>
-          <dt className="text-muted-foreground">Issued</dt><dd className="font-medium">{dateFmt(invoice.issued)}</dd>
+          <dt className="text-muted-foreground">{invoice.status === "draft" ? "Issues on" : "Issued"}</dt><dd className="font-medium">{dateFmt(invoice.issued)}</dd>
           <dt className="text-muted-foreground">Due</dt><dd className="font-medium">{dateFmt(invoice.due)}</dd>
         </dl>
       </div>

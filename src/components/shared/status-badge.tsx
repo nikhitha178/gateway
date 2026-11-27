@@ -17,8 +17,14 @@ const statusTone: Record<string, Tone> = {
   resolved: "info", trial: "info", preview: "info", maintenance: "info",
   degraded: "warning", limited: "warning", pending: "warning", open: "warning", "half-open": "warning", "429": "warning", warning: "warning",
   outage: "danger", unavailable: "danger", failed: "danger", overdue: "danger", mismatch: "danger", rejected: "danger", suspended: "danger", critical: "danger",
-  "400": "danger", "401": "danger", "500": "danger", "503": "danger",
+  "400": "danger", "401": "danger", "408": "danger", "500": "danger", "503": "danger",
   revoked: "neutral", void: "neutral", info: "neutral",
+  // gateway states
+  enabled: "success", healthy: "success", success: "success", passed: "success",
+  draft: "info", invited: "info", masked: "info",
+  flagged: "warning", expiring: "warning",
+  disabled: "neutral", expired: "neutral",
+  down: "danger", blocked: "danger", exceeded: "danger", invalid: "danger",
 }
 
 const labels: Record<string, string> = { "half-open": "Half-open" }

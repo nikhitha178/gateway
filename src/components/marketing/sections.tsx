@@ -51,7 +51,7 @@ export function ProvidersSection() {
           align="left"
           eyebrow="Popular providers"
           title="Every leading provider. One integration."
-          body="Live health, uptime and model counts — Peafox monitors upstream providers so you don’t have to."
+          body="Health, uptime and model counts for every upstream provider in one view. Status shown here is simulated demo data."
           action={
             <Button asChild variant="outline" className="rounded-full">
               <Link href="/marketplace">
@@ -215,7 +215,7 @@ export function PricingHighlights() {
           <h3 className="font-semibold tracking-tight">Example token rates</h3>
           <span className="text-xs text-muted-foreground">USD per 1M tokens</span>
         </div>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[420px] text-sm">
             <thead>
               <tr className="text-left text-xs text-muted-foreground">

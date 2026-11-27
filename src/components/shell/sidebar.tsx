@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation"
 import { LifeBuoy, PanelLeftClose, PanelLeftOpen, Wallet, X } from "lucide-react"
 import { Logo, LogoMark } from "@/components/brand/logo"
 import { OrgSwitcher } from "@/components/shell/org-switcher"
-import { homeItem, navGroups, type NavItem } from "@/components/shell/nav-config"
+import { allNavItems, homeItem, navGroups, type NavItem } from "@/components/shell/nav-config"
 import { ICON_STROKE } from "@/components/shared/icon-tile"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useAppState } from "@/providers/app-state"
@@ -102,9 +102,12 @@ function NavLink({ item, active, showTooltip, onNavigate }: { item: NavItem; act
 export function SidebarNav({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
   const pathname = usePathname()
   const { isAdmin } = useAppState()
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/"))
+  // Only the most specific matching item is active (e.g. /settings/byok must not also light up /settings).
+  const matches = allNavItems.map((i) => i.href).filter((h) => pathname === h || pathname.startsWith(h + "/"))
+  const activeHref = matches.sort((a, b) => b.length - a.length)[0]
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : href === activeHref)
   return (
-    <nav aria-label="Main" className="space-y-5">
+    <nav aria-label="Main" className="space-y-4">
       <div className="space-y-0.5">
         <NavLink item={homeItem} active={isActive("/")} showTooltip={collapsed} onNavigate={onNavigate} />
       </div>

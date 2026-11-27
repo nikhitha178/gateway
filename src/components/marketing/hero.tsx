@@ -59,7 +59,7 @@ export function Hero() {
 
           <ul className="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground lg:justify-start">
             <li className="flex items-center gap-1.5">
-              <ToneIcon icon={ShieldCheck} tone="success" /> SOC 2-ready controls
+              <ToneIcon icon={ShieldCheck} tone="success" /> Guardrails &amp; audit trail
             </li>
             <li className="flex items-center gap-1.5">
               <ToneIcon icon={KeyRound} tone="navy" /> One key, every model

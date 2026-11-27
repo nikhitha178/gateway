@@ -130,17 +130,9 @@ export function BarCompare<T extends object>({ data, xKey, series, height = 280,
     <ChartFrame height={height} label={label}>
       <BarChart data={data} layout={horizontal ? "vertical" : "horizontal"} margin={{ top: 8, right: 8, left: horizontal ? 8 : -8, bottom: 0 }} barGap={4}>
         <CartesianGrid vertical={!!horizontal} horizontal={!horizontal} stroke="var(--border)" />
-        {horizontal ? (
-          <>
-            <XAxis type="number" {...axisProps} tickFormatter={format} />
-            <YAxis type="category" dataKey={xKey} {...axisProps} width={120} />
-          </>
-        ) : (
-          <>
-            <XAxis dataKey={xKey} {...axisProps} minTickGap={8} />
-            <YAxis {...axisProps} tickFormatter={format} width={56} />
-          </>
-        )}
+        {/* Recharts 2 only reads axes that are direct children — no Fragments here. */}
+        {horizontal ? <XAxis type="number" {...axisProps} tickFormatter={format} /> : <XAxis dataKey={xKey} {...axisProps} minTickGap={8} />}
+        {horizontal ? <YAxis type="category" dataKey={xKey} {...axisProps} width={120} /> : <YAxis {...axisProps} tickFormatter={format} width={56} />}
         <Tooltip content={<ChartTooltip format={format} />} cursor={{ fill: "var(--surface)" }} />
         {series.map((s, i) => (
           <Bar key={s.key} dataKey={s.key} name={s.label} stackId={stacked ? "a" : undefined} fill={s.color ?? CHART_COLORS[i]} radius={stacked ? 0 : horizontal ? [0, 6, 6, 0] : [6, 6, 0, 0]} maxBarSize={32} />

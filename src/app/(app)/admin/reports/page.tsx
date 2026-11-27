@@ -4,6 +4,7 @@ import * as React from "react"
 import { CircleDollarSign, Coins, Download, Percent, TrendingUp, BarChart3, Sparkles, Server, Building2 } from "lucide-react"
 import { toast } from "sonner"
 import { AdminPageHeader } from "@/components/admin/admin-banner"
+import { LiveMargins } from "@/components/admin/live-margins"
 import { downloadCsv, FilterSelect, marginTone, ShareBar } from "@/components/admin/admin-utils"
 import { BarCompare, ChartLegend, LineTrend } from "@/components/charts/charts"
 import { SectionCard } from "@/components/shared/section-card"
@@ -52,15 +53,24 @@ export default function ReportsPage() {
   return (
     <div className="space-y-8">
       <AdminPageHeader
-        title="Margins & reports"
-        description="Revenue, provider costs and gross margin across models, providers and customers."
+        title="Margins & Reports"
+        description="Revenue, provider costs and gross margin across models, providers and organizations — live month-to-date first, then historical monthly reports."
         actions={
           <>
-            <FilterSelect value={period} onChange={setPeriod} label="Reporting period" options={periods} />
-            <Button variant="outline" onClick={exportCsv}><Download /> Export CSV</Button>
+            <Button variant="outline" onClick={exportCsv}><Download /> Export historical CSV</Button>
           </>
         }
       />
+
+      <LiveMargins />
+
+      <div className="flex flex-col gap-3 border-t pt-8 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className="text-[15px] font-semibold tracking-tight">Historical · monthly (all organizations)</h2>
+          <p className="text-sm text-muted-foreground">Closed monthly statements across every customer organization.</p>
+        </div>
+        <FilterSelect value={period} onChange={setPeriod} label="Reporting period" options={periods} />
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Revenue" value={usd(revenue, 0)} delta={delta(revenue, prevRev)} icon={CircleDollarSign} deltaLabel={prev.length ? "vs previous period" : undefined} hint="No prior period" />

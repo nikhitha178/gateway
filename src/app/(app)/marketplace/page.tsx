@@ -2,7 +2,8 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ArrowUpDown, Boxes, Check, CircleCheck, Filter, GitCompareArrows, LayoutGrid, List, SearchX, Server, Sparkles, X } from "lucide-react"
+import { ArrowUpDown, Boxes, Check, CircleCheck, Filter, GitCompareArrows, Layers, LayoutGrid, List, RefreshCw, SearchX, Server, Sparkles, TriangleAlert, Wrench, X } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -15,15 +16,15 @@ import { categoryIcons } from "@/components/shared/category-icons"
 import { SearchInput } from "@/components/shared/search-input"
 import { ModelCard } from "@/components/shared/model-card"
 import { EmptyState } from "@/components/shared/empty-state"
-import { CardGridSkeleton } from "@/components/shared/skeletons"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { ProviderAvatar } from "@/components/shared/provider-avatar"
 import { DataTable, Td, Th, Tr } from "@/components/shared/data-table"
 import { ProviderCard } from "@/components/marketplace/provider-card"
 import { CompareTable } from "@/components/marketplace/compare-table"
-import { categories, models, providerById, providers, type Availability, type Category, type Model } from "@/lib/mock-data"
+import { models, providerById, providers, type Availability, type Category, type Model } from "@/lib/mock-data"
 import { tokens, usd } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { useAppState } from "@/providers/app-state"
 
 type SortKey = "popular" | "price" | "context" | "newest" | "latency"
 const sorters: Record<SortKey, (a: Model, b: Model) => number> = {
@@ -42,11 +43,22 @@ const availabilityOptions: { value: Availability | "all"; label: string }[] = [
 ]
 const MAX_COMPARE = 4
 
+/** Model types shown as pills. "Multimodal" = a chat/reasoning model that also takes vision or audio input. */
+type TypeFilter = Category | "All" | "Multimodal"
+const isMultimodal = (m: Model) => (m.categories.includes("Vision") || m.categories.includes("Audio")) && (m.categories.includes("Chat") || m.categories.includes("Reasoning"))
+const typeFilters: TypeFilter[] = ["All", "Chat", "Reasoning", "Multimodal", "Code", "Vision", "Embeddings", "Image", "Audio"]
+const matchesType = (m: Model, t: TypeFilter) => t === "All" || (t === "Multimodal" ? isMultimodal(m) : m.categories.includes(t))
+const allCapabilities = [...new Set(models.flatMap((m) => m.capabilities))].sort((a, b) => a.localeCompare(b))
+
 export default function MarketplacePage() {
-  const [loading, setLoading] = React.useState(true)
   const [tab, setTab] = React.useState("models")
   const [query, setQuery] = React.useState("")
-  const [category, setCategory] = React.useState<Category | "All">("All")
+  const router = useRouter()
+  const { deployments } = useAppState()
+  const deployedIds = React.useMemo(() => new Set(deployments.items.filter((d) => d.status === "enabled").map((d) => d.modelId)), [deployments.items])
+  const [category, setCategory] = React.useState<TypeFilter>("All")
+  const [capFilter, setCapFilter] = React.useState<string[]>([])
+  const [deployedOnly, setDeployedOnly] = React.useState(false)
   const [providerFilter, setProviderFilter] = React.useState<string[]>([])
   const [availability, setAvailability] = React.useState<Availability | "all">("all")
   const [sort, setSort] = React.useState<SortKey>("popular")
@@ -54,27 +66,26 @@ export default function MarketplacePage() {
   const [compare, setCompare] = React.useState<string[]>([])
   const [compareOpen, setCompareOpen] = React.useState(false)
 
-  React.useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 600)
-    return () => clearTimeout(t)
-  }, [])
-
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase()
     return models
-      .filter((m) => category === "All" || m.categories.includes(category))
+      .filter((m) => matchesType(m, category))
+      .filter((m) => capFilter.every((c) => m.capabilities.includes(c)))
+      .filter((m) => !deployedOnly || deployedIds.has(m.id))
       .filter((m) => providerFilter.length === 0 || providerFilter.includes(m.providerId))
       .filter((m) => availability === "all" || m.availability === availability)
       .filter((m) => !q || [m.name, m.description, providerById(m.providerId).name, ...m.capabilities].join(" ").toLowerCase().includes(q))
       .sort(sorters[sort])
-  }, [query, category, providerFilter, availability, sort])
+  }, [query, category, providerFilter, availability, sort, capFilter, deployedOnly, deployedIds])
 
-  const activeFilters = (query ? 1 : 0) + (category !== "All" ? 1 : 0) + providerFilter.length + (availability !== "all" ? 1 : 0)
+  const activeFilters = (query ? 1 : 0) + (category !== "All" ? 1 : 0) + providerFilter.length + (availability !== "all" ? 1 : 0) + capFilter.length + (deployedOnly ? 1 : 0)
   const clearFilters = () => {
     setQuery("")
     setCategory("All")
     setProviderFilter([])
     setAvailability("all")
+    setCapFilter([])
+    setDeployedOnly(false)
   }
 
   const toggleCompare = (id: string) => {
@@ -98,7 +109,27 @@ export default function MarketplacePage() {
     )
   }
 
-  const counts = categories.reduce<Record<string, number>>((acc, c) => ({ ...acc, [c]: models.filter((m) => m.categories.includes(c)).length }), {})
+  const counts = typeFilters.reduce<Record<string, number>>((acc, c) => ({ ...acc, [c]: models.filter((m) => matchesType(m, c)).length }), {})
+  const typeIcon = (t: TypeFilter) => (t === "Multimodal" ? Layers : categoryIcons[t])
+
+  if (models.length === 0) {
+    return (
+      <div className="space-y-8">
+        <PageHeader title="AI Marketplace" />
+        <EmptyState
+          icon={TriangleAlert}
+          tone="danger"
+          title="The model catalogue couldn’t be loaded"
+          description="No models are available right now. Try again in a moment."
+          action={
+            <Button variant="outline" onClick={() => router.refresh()}>
+              <RefreshCw /> Try again
+            </Button>
+          }
+        />
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-8 pb-20">
@@ -113,14 +144,14 @@ export default function MarketplacePage() {
             <IconTile icon={Sparkles} tone="solid" size="lg" />
             <div className="min-w-0 space-y-1">
               <p className="text-lg font-semibold tracking-tight text-balance">Discover, compare and deploy models from every major provider.</p>
-              <p className="text-sm text-muted-foreground">One API, one bill — transparent token pricing and live availability.</p>
+              <p className="text-sm text-muted-foreground">One API, one bill — transparent token pricing and availability at a glance.</p>
             </div>
           </div>
           <dl className="grid grid-cols-3 gap-3 sm:gap-4 lg:w-auto lg:shrink-0">
             {[
               { label: "Models", value: models.length, icon: Boxes, tone: "gold" as const },
               { label: "Providers", value: providers.length, icon: Server, tone: "navy" as const },
-              { label: "Available", value: models.filter((m) => m.availability === "available").length, icon: CircleCheck, tone: "success" as const },
+              { label: "Deployed", value: models.filter((m) => deployedIds.has(m.id)).length, icon: CircleCheck, tone: "success" as const },
             ].map((s) => (
               <div key={s.label} className="min-w-0 rounded-2xl border bg-background/70 px-3 py-3 backdrop-blur sm:px-4 lg:min-w-28">
                 <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -164,6 +195,30 @@ export default function MarketplacePage() {
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    <Wrench /> Capabilities{capFilter.length > 0 && <span className="rounded-full bg-navy-soft px-1.5 text-xs text-navy">{capFilter.length}</span>}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="max-h-80 w-56 overflow-y-auto">
+                  <DropdownMenuLabel>Must support all of</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  {allCapabilities.map((c) => (
+                    <DropdownMenuCheckboxItem
+                      key={c}
+                      checked={capFilter.includes(c)}
+                      onSelect={(e) => e.preventDefault()}
+                      onCheckedChange={(v) => setCapFilter((f) => (v ? [...f, c] : f.filter((x) => x !== c)))}
+                    >
+                      {c}
+                    </DropdownMenuCheckboxItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Button variant={deployedOnly ? "secondary" : "outline"} size="sm" aria-pressed={deployedOnly} onClick={() => setDeployedOnly((v) => !v)}>
+                <Server className={cn(deployedOnly && "text-success")} /> Deployed only
+              </Button>
               <Select value={availability} onValueChange={(v) => setAvailability(v as Availability | "all")}>
                 <SelectTrigger size="sm" className="w-40" aria-label="Availability">
                   <SelectValue />
@@ -205,11 +260,11 @@ export default function MarketplacePage() {
             </div>
           </div>
 
-          <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <div className="relative -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             <div role="radiogroup" aria-label="Category" className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
-              {(["All", ...categories] as const).map((c) => {
+              {typeFilters.map((c) => {
                 const active = category === c
-                const CatIcon = categoryIcons[c]
+                const CatIcon = typeIcon(c)
                 return (
                   <button
                     key={c}
@@ -224,7 +279,7 @@ export default function MarketplacePage() {
                   >
                     <CatIcon className={cn("size-3.5", active ? "text-gold dark:text-[#a97b22]" : "text-icon-gold")} strokeWidth={ICON_STROKE} aria-hidden />
                     {c}
-                    <span className={cn("text-xs tabular", active ? "opacity-70" : "text-muted-foreground")}>{c === "All" ? models.length : counts[c]}</span>
+                    <span className={cn("text-xs tabular", active ? "opacity-70" : "text-muted-foreground")}>{counts[c]}</span>
                   </button>
                 )
               })}
@@ -233,7 +288,7 @@ export default function MarketplacePage() {
 
           <div className="flex items-center justify-between text-sm text-muted-foreground">
             <span aria-live="polite">
-              {loading ? "Loading models…" : `${filtered.length} ${filtered.length === 1 ? "model" : "models"}`}
+              {`${filtered.length} ${filtered.length === 1 ? "model" : "models"}`}
             </span>
             {activeFilters > 0 && (
               <Button variant="ghost" size="sm" onClick={clearFilters}>
@@ -242,19 +297,17 @@ export default function MarketplacePage() {
             )}
           </div>
 
-          {loading ? (
-            <CardGridSkeleton />
-          ) : filtered.length === 0 ? (
+          {filtered.length === 0 ? (
             <EmptyState icon={SearchX} title="No models match your filters" description="Try a different search term or remove some filters." action={<Button variant="outline" onClick={clearFilters}>Clear filters</Button>} />
           ) : view === "grid" ? (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {filtered.map((m) => (
-                <ModelCard key={m.id} model={m} action={compareToggle(m)} />
+                <ModelCard key={m.id} model={m} deployed={deployedIds.has(m.id)} action={compareToggle(m)} />
               ))}
             </div>
           ) : (
             <div className="rounded-2xl border bg-card p-6 pt-2 shadow-soft">
-              <DataTable minWidth={820}>
+              <DataTable minWidth={900}>
                 <thead>
                   <tr>
                     <Th>Model</Th>
@@ -263,6 +316,7 @@ export default function MarketplacePage() {
                     <Th align="right">Input / 1M</Th>
                     <Th align="right">Output / 1M</Th>
                     <Th>Availability</Th>
+                    <Th>Gateway</Th>
                     <Th align="right"><span className="sr-only">Compare</span></Th>
                   </tr>
                 </thead>
@@ -283,6 +337,7 @@ export default function MarketplacePage() {
                       <Td align="right">{usd(m.inputPrice)}</Td>
                       <Td align="right">{m.outputPrice ? usd(m.outputPrice) : "—"}</Td>
                       <Td><StatusBadge status={m.availability} /></Td>
+                      <Td>{deployedIds.has(m.id) ? <Link href="/models" className="text-xs font-medium text-success hover:underline">Deployed</Link> : <span className="text-xs text-muted-foreground">—</span>}</Td>
                       <Td align="right">
                         <Button variant={compare.includes(m.id) ? "secondary" : "ghost"} size="sm" aria-pressed={compare.includes(m.id)} onClick={() => toggleCompare(m.id)}>
                           {compare.includes(m.id) ? <Check /> : <GitCompareArrows />} Compare
@@ -323,7 +378,7 @@ export default function MarketplacePage() {
       {compare.length > 0 && (
         <div className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4 lg:left-64" role="region" aria-label="Compare tray">
           <div className="glass flex w-full max-w-2xl items-center gap-3 rounded-2xl border p-3 shadow-lift">
-            <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
+            <div className="relative flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
               {compareModels.map((m) => (
                 <span key={m.id} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-surface py-1 pr-1 pl-2.5 text-xs font-medium">
                   {m.name}

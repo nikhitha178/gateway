@@ -64,7 +64,7 @@ export function CodePreview({ className }: { className?: string }) {
         </div>
         <CopyButton value={snippets[lang]} label="Snippet copied" className="ml-auto text-white/60 hover:bg-white/10 hover:text-white" />
       </div>
-      <pre className="overflow-x-auto p-5 font-mono text-[12.5px] leading-relaxed" role="tabpanel">
+      <pre className="relative overflow-x-auto p-5 font-mono text-[12.5px] leading-relaxed" role="tabpanel">
         <code>{snippets[lang]}</code>
       </pre>
     </div>

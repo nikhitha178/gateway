@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CircleCheck, Clock, Play, Scale, TriangleAlert } from "lucide-react"
+import { CircleCheck, CircleDollarSign, Clock, History, Play, Scale, TrendingUp, TriangleAlert } from "lucide-react"
 import { toast } from "sonner"
 import { AdminPageHeader } from "@/components/admin/admin-banner"
 import { DetailRow, FilterSelect } from "@/components/admin/admin-utils"
@@ -19,6 +19,18 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { providers, reconciliation as seed, type ReconRow } from "@/lib/mock-data"
 import { dateFmt, num, pct, usd } from "@/lib/format"
 import { cn } from "@/lib/utils"
+import { useAppState } from "@/providers/app-state"
+
+/** Default platform markup (see Pricing & Markup). Customer charges = ledger provider cost × (1 + markup). */
+const MARKUP = 0.1
+const r2 = (n: number) => Math.round(n * 100) / 100
+const economics = (r: ReconRow) => {
+  const customer = r2(r.ledgerAmount * (1 + MARKUP))
+  const expectedMargin = r2(customer - r.ledgerAmount)
+  const actualMargin = r2(customer - r.providerAmount)
+  const discrepancy = r2(actualMargin - expectedMargin)
+  return { customer, expectedMargin, actualMargin, discrepancy }
+}
 
 const statusOptions = [
   { value: "all", label: "All statuses" },
@@ -37,6 +49,7 @@ export default function ReconciliationPage() {
   const [provider, setProvider] = React.useState("all")
   const [investigating, setInvestigating] = React.useState<string | null>(null)
   const [progress, setProgress] = React.useState<number | null>(null)
+  const { audit } = useAppState()
 
   const days = Array.from(new Set(seed.map((r) => dayKey(r.date))))
   const scoped = rows.filter((r) => day === "all" || dayKey(r.date) === day)
@@ -48,6 +61,21 @@ export default function ReconciliationPage() {
   const variance = scoped.reduce((s, r) => s + Math.abs(r.ledgerAmount - r.providerAmount), 0)
   const counts = (s: ReconRow["status"]) => scoped.filter((r) => r.status === s).length
   const selected = rows.find((r) => r.id === investigating) ?? null
+  const money = scoped.reduce(
+    (acc, r) => {
+      const e = economics(r)
+      return { customer: acc.customer + e.customer, provider: acc.provider + r.providerAmount, expected: acc.expected + e.expectedMargin, actual: acc.actual + e.actualMargin }
+    },
+    { customer: 0, provider: 0, expected: 0, actual: 0 },
+  )
+  const history = days.map((d) => {
+    const dayRows = rows.filter((r) => dayKey(r.date) === d)
+    const mism = dayRows.filter((r) => r.status === "mismatch").length
+    const pend = dayRows.filter((r) => r.status === "pending").length
+    const varAbs = dayRows.reduce((s, r) => s + Math.abs(r.ledgerAmount - r.providerAmount), 0)
+    const status: ReconRow["status"] = pend ? "pending" : mism ? "mismatch" : "matched"
+    return { day: d, entries: dayRows.length, mism, pend, resolved: dayRows.filter((r) => r.status === "resolved").length, varAbs, status }
+  })
 
   const run = () => {
     setProgress(0)
@@ -60,6 +88,7 @@ export default function ReconciliationPage() {
         setRows((rs) => rs.map((r) => (r.status === "pending" ? { ...r, status: "matched" } : r)))
         setTimeout(() => setProgress(null), 400)
         toast.success("Reconciliation complete", { description: "Pending entries for yesterday were matched against provider invoices (simulated)." })
+        audit({ action: "Reconciliation run", resource: "Daily ledger", description: "Pending entries matched against provider invoices (simulated).", category: "billing" })
       }
     }, 350)
   }
@@ -68,7 +97,7 @@ export default function ReconciliationPage() {
     <div className="space-y-8">
       <AdminPageHeader
         title="Reconciliation"
-        description="Daily comparison of provider invoices against the Peafox usage ledger."
+        description="Daily comparison of provider invoices against the Peafox usage ledger, with customer charges and expected margin. Provider invoices are simulated."
         actions={
           <>
             <FilterSelect
@@ -103,6 +132,29 @@ export default function ReconciliationPage() {
         <StatCard label="Total variance" value={usd(variance)} icon={Scale} hint="Absolute provider vs ledger" />
         <StatCard label="Pending" value={counts("pending")} icon={Clock} tone="warning" hint="Awaiting provider invoice" />
       </div>
+
+      <dl className="grid gap-3 rounded-2xl border bg-card p-4 shadow-soft sm:grid-cols-2 xl:grid-cols-4" aria-label="Margin reconciliation">
+        {[
+          { k: "Customer charges", v: usd(money.customer), icon: CircleDollarSign, cls: "text-icon-navy", hint: `Ledger cost × ${1 + MARKUP} markup` },
+          { k: "Provider costs (invoiced)", v: usd(money.provider), icon: Scale, cls: "text-icon-navy", hint: "Per provider invoices" },
+          { k: "Expected margin", v: usd(money.expected), icon: TrendingUp, cls: "text-icon-gold", hint: `${pct((MARKUP / (1 + MARKUP)) * 100)} of charges` },
+          {
+            k: "Actual margin",
+            v: usd(money.actual),
+            icon: money.actual >= money.expected ? CircleCheck : TriangleAlert,
+            cls: money.actual >= money.expected ? "text-success" : "text-danger",
+            hint: `${money.actual - money.expected >= 0 ? "+" : "−"}${usd(Math.abs(money.actual - money.expected))} vs expected`,
+          },
+        ].map((x) => (
+          <div key={x.k} className="min-w-0 rounded-xl bg-surface/60 p-3">
+            <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <x.icon className={cn("size-3.5", x.cls)} strokeWidth={1.75} aria-hidden /> {x.k}
+            </dt>
+            <dd className="mt-1 text-lg font-semibold tracking-tight tabular">{x.v}</dd>
+            <dd className="text-[11px] text-muted-foreground">{x.hint}</dd>
+          </div>
+        ))}
+      </dl>
 
       <div className="flex flex-wrap gap-2" aria-label="Status summary">
         {(["matched", "mismatch", "resolved", "pending"] as const).map((s) => (
@@ -154,14 +206,16 @@ export default function ReconciliationPage() {
           <EmptyState icon={Scale} title="No entries" description="No reconciliation entries match these filters." />
         ) : (
           <>
-            <DataTable minWidth={820}>
+            <DataTable minWidth={1080}>
               <thead>
                 <tr>
                   <Th>Date</Th>
                   <Th>Provider</Th>
+                  <Th align="right">Customer charges</Th>
                   <Th align="right">Provider invoice</Th>
-                  <Th align="right">Ledger</Th>
-                  <Th align="right">Variance</Th>
+                  <Th align="right">Ledger cost</Th>
+                  <Th align="right">Expected margin</Th>
+                  <Th align="right">Discrepancy</Th>
                   <Th align="right">Requests</Th>
                   <Th>Status</Th>
                 </tr>
@@ -169,13 +223,26 @@ export default function ReconciliationPage() {
               <tbody>
                 {page.slice.map((r) => {
                   const d = r.ledgerAmount - r.providerAmount
+                  const e = economics(r)
                   return (
                     <Tr key={r.id} onClick={() => setInvestigating(r.id)} label={`Details for ${r.provider} on ${dateFmt(r.date)}`} className={cn(r.status === "mismatch" && "bg-danger-soft/40")}>
                       <Td className="text-muted-foreground">{dateFmt(r.date)}</Td>
                       <Td className="font-medium">{r.provider}</Td>
+                      <Td align="right">{usd(e.customer)}</Td>
                       <Td align="right">{usd(r.providerAmount)}</Td>
-                      <Td align="right">{usd(r.ledgerAmount)}</Td>
-                      <Td align="right" className={cn("font-medium", d === 0 ? "text-muted-foreground" : r.status === "resolved" ? "text-info" : "text-danger")}>{d === 0 ? "—" : `${d > 0 ? "+" : ""}${usd(d)}`}</Td>
+                      <Td align="right" className="text-muted-foreground">{usd(r.ledgerAmount)}</Td>
+                      <Td align="right">{usd(e.expectedMargin)}</Td>
+                      <Td align="right">
+                        {d === 0 ? (
+                          <span className="text-muted-foreground">—</span>
+                        ) : (
+                          <span className={cn("inline-flex items-center justify-end gap-1 font-medium", r.status === "resolved" ? "text-info" : "text-danger")}>
+                            {r.status === "resolved" ? <CircleCheck className="size-3.5" aria-hidden /> : <TriangleAlert className="size-3.5" aria-hidden />}
+                            {e.discrepancy > 0 ? "+" : ""}
+                            {usd(e.discrepancy)}
+                          </span>
+                        )}
+                      </Td>
                       <Td align="right" className="text-muted-foreground">{num(r.requests)}</Td>
                       <Td><StatusBadge status={r.status} /></Td>
                     </Tr>
@@ -188,6 +255,22 @@ export default function ReconciliationPage() {
         )}
       </SectionCard>
 
+      <SectionCard title="Reconciliation history" icon={History} tone="navy" description="One run per day · newest first">
+        <ul className="divide-y">
+          {history.map((h) => (
+            <li key={h.day} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 text-sm first:pt-0 last:pb-0">
+              <span className="w-28 font-medium tabular">{dateFmt(h.day)}</span>
+              <StatusBadge status={h.status} />
+              <span className="text-muted-foreground">{h.entries} entries</span>
+              {h.mism > 0 && <span className="text-danger">{h.mism} {h.mism === 1 ? "mismatch" : "mismatches"}</span>}
+              {h.resolved > 0 && <span className="text-info">{h.resolved} resolved</span>}
+              {h.pend > 0 && <span className="text-warning">{h.pend} pending</span>}
+              <span className="ml-auto text-muted-foreground tabular">Variance {usd(h.varAbs)}</span>
+            </li>
+          ))}
+        </ul>
+      </SectionCard>
+
       <InvestigateSheet
         row={selected}
         onClose={() => setInvestigating(null)}
@@ -195,6 +278,7 @@ export default function ReconciliationPage() {
           if (!selected) return
           setRows((rs) => rs.map((r) => (r.id === selected.id ? { ...r, status: "resolved", note: note || "Resolved by admin", ledgerAmount: r.providerAmount } : r)))
           toast.success("Marked as resolved", { description: `${selected.provider} · ${dateFmt(selected.date)} — adjusting journal entry recorded (demo).` })
+          audit({ action: "Reconciliation mismatch resolved", resource: `${selected.provider} · ${dateFmt(selected.date)}`, description: note || "Resolved by admin", category: "billing" })
           setInvestigating(null)
         }}
       />

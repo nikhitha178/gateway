@@ -3,7 +3,9 @@ import { cn } from "@/lib/utils"
 /** Thin styled wrappers around a native table — horizontally scrollable on small screens. */
 export function DataTable({ children, className, minWidth = 640 }: { children: React.ReactNode; className?: string; minWidth?: number }) {
   return (
-    <div className={cn("-mx-6 overflow-x-auto px-6", className)}>
+    // `relative` makes this scroller the containing block for absolutely-positioned
+    // descendants (e.g. sr-only sort labels) so they can't escape and widen the page.
+    <div className={cn("relative -mx-6 overflow-x-auto px-6", className)}>
       <table className="w-full border-separate border-spacing-0 text-sm" style={{ minWidth }}>
         {children}
       </table>

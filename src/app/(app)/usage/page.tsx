@@ -1,159 +1,161 @@
 "use client"
 
 import * as React from "react"
-import { Activity, AlertTriangle, Coins, Download, Timer, Sparkles } from "lucide-react"
+import { Activity, Boxes, CircleCheck, Coins, Download, PieChart, Server, Timer, TriangleAlert, Users, Zap } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { PageHeader } from "@/components/shared/page-header"
 import { SectionCard } from "@/components/shared/section-card"
-import { StatCard } from "@/components/shared/stat-card"
-import { DataTable, Td, Th, Tr } from "@/components/shared/data-table"
-import { useSort, SortHeader } from "@/components/shared/sortable"
-import { AreaTrend, BarCompare, ChartLegend, LineTrend } from "@/components/charts/charts"
-import { usageByModel, usageDaily } from "@/lib/mock-data"
+import { EmptyState } from "@/components/shared/empty-state"
+import { AreaTrend, BarCompare, ChartLegend, Donut } from "@/components/charts/charts"
+import { FilterBar, describeFilters, filtersSlug, useObsFilters } from "@/components/observability/filter-bar"
+import { CompactMetric, DistributionBar, PrimaryMetric, deltaFor, noDeltaReason, statusDistribution } from "@/components/observability/metrics"
+import { BreakdownTable, breakdownCsv, type BreakdownColumn } from "@/components/observability/breakdown-table"
+import { RANGES, dailySeries, downloadCsv, filterFacts, groupBy, rangeAgo, totals, type Dimension } from "@/lib/analytics"
 import { compact, num, pct, usd } from "@/lib/format"
 
-const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
-const totalReq = sum(usageByModel.map((m) => m.requests))
+type Metric = "requests" | "cost" | "tokens"
+const metricMeta: Record<Metric, { label: string; format: (v: number) => string }> = {
+  requests: { label: "Requests", format: (v) => compact(v) },
+  cost: { label: "Spend", format: (v) => usd(v, v < 100 ? 2 : 0) },
+  tokens: { label: "Tokens", format: (v) => compact(v) },
+}
+
+const tableColumns: BreakdownColumn[] = ["requests", "tokens", "cost", "share", "latency", "errorRate"]
 
 export default function UsagePage() {
-  const [range, setRange] = React.useState("30")
-  const [model, setModel] = React.useState("all")
+  const { filters, set, reset, factFilter } = useObsFilters()
+  const [metric, setMetric] = React.useState<Metric>("requests")
+  const [dim, setDim] = React.useState<Dimension>("model")
 
-  const share = model === "all" ? 1 : (usageByModel.find((m) => m.model === model)?.requests ?? 0) / totalReq
-  const days = Number(range)
-
-  const daily = React.useMemo(
-    () =>
-      usageDaily.slice(-days).map((d) => ({
-        date: d.date,
-        requests: Math.round(d.requests * share),
-        tokensIn: Math.round(d.tokensIn * share),
-        tokensOut: Math.round(d.tokensOut * share),
-        cost: +(d.cost * share).toFixed(2),
-        errors: Math.round(d.errors * share),
-        errorRate: +((d.errors / d.requests) * 100).toFixed(2),
-        latency: d.latency,
-      })),
-    [days, share],
-  )
-
-  const byModel = usageByModel
-    .filter((m) => model === "all" || m.model === model)
-    .map((m) => ({ ...m, requests: Math.round((m.requests * days) / 30), tokens: Math.round((m.tokens * days) / 30), cost: +((m.cost * days) / 30).toFixed(2) }))
-  const costTotal = sum(byModel.map((m) => m.cost)) || 1
-  const { sorted, headerProps } = useSort(byModel, "cost")
-
-  const requests = sum(daily.map((d) => d.requests))
-  const cost = sum(daily.map((d) => d.cost))
-  const errors = sum(daily.map((d) => d.errors))
-  const latency = Math.round(sum(daily.map((d) => d.latency)) / daily.length)
+  const facts = React.useMemo(() => filterFacts(factFilter), [factFilter.range, factFilter.modelId, factFilter.providerId, factFilter.teamId, factFilter.keyId, factFilter.orgId]) // eslint-disable-line react-hooks/exhaustive-deps
+  const t = totals(facts)
+  const series = dailySeries(facts, rangeAgo(filters.range))
+  const byModel = groupBy(facts, "model")
+  const byProvider = groupBy(facts, "provider")
+  const byTeam = groupBy(facts, "team")
+  const tableRows = groupBy(facts, dim)
+  const status = statusDistribution(t)
+  const rangeLabel = RANGES[filters.range].label
+  const singleDay = series.length === 1
+  const d = (pick: Parameters<typeof deltaFor>[2]) => deltaFor(filters.range, factFilter, pick)
+  const noDelta = noDeltaReason(filters.range)
+  const metricTotal = metric === "cost" ? usd(t.cost) : compact(metric === "requests" ? t.requests : t.tokens)
 
   const exportCsv = () => {
-    const header = ["date", "requests", "tokens_in", "tokens_out", "cost_usd", "errors", "avg_latency_ms"]
-    const rows = daily.map((d) => [d.date, d.requests, d.tokensIn, d.tokensOut, d.cost, d.errors, d.latency].join(","))
-    const blob = new Blob([[header.join(","), ...rows].join("\n")], { type: "text/csv" })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = `peafox-usage-${model === "all" ? "all-models" : model.toLowerCase().replace(/\s+/g, "-")}-${days}d.csv`
-    a.click()
-    URL.revokeObjectURL(url)
-    toast.success("Usage exported", { description: `${daily.length} rows downloaded as CSV.` })
+    const rows = breakdownCsv(tableRows, dim, tableColumns, describeFilters(filters))
+    if (!rows.length) return toast.error("Nothing to export for these filters")
+    downloadCsv(`peafox-usage-by-${dim}-${filtersSlug(filters)}.csv`, rows)
+    toast.success("CSV exported", { description: `${rows.length} rows · ${describeFilters(filters)}` })
   }
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        title="Usage"
-        description="Track requests, tokens, spend and reliability across every model."
-        actions={
-          <>
-            <Select value={model} onValueChange={setModel}>
-              <SelectTrigger className="w-48" aria-label="Filter by model">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All models</SelectItem>
-                {usageByModel.map((m) => (
-                  <SelectItem key={m.model} value={m.model}>{m.model}</SelectItem>
+    <div className="space-y-6">
+      <PageHeader title="Usage Analytics" description="Requests, tokens, spend and reliability across every model, provider, team and key." />
+      <FilterBar filters={filters} set={set} reset={reset} />
+
+      {t.requests === 0 ? (
+        <EmptyState icon={Activity} title="No traffic for these filters" description="This combination has no requests in the demo dataset. Try a wider date range or remove a filter." action={<Button variant="outline" onClick={reset}>Reset filters</Button>} />
+      ) : (
+        <>
+          {/* Hierarchy: three primary metrics, four compact */}
+          <div className="grid gap-4 lg:grid-cols-3">
+            <PrimaryMetric label="Requests" value={num(t.requests)} icon={Activity} delta={d((x) => x.requests)} note={noDelta} series={series.map((p) => p.requests)} />
+            <PrimaryMetric label="Tokens" value={compact(t.tokens)} icon={Zap} tone="gold" delta={d((x) => x.tokens)} note={noDelta} series={series.map((p) => p.tokens)} sparkColor="var(--icon-gold)" />
+            <PrimaryMetric label="Spend" value={usd(t.cost)} icon={Coins} delta={d((x) => x.cost)} invert note={noDelta} series={series.map((p) => p.cost)} />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <CompactMetric label="Success rate" value={pct(t.successRate, 2)} icon={CircleCheck} tone="success" hint={`${num(t.successes)} succeeded`} />
+            <CompactMetric label="Error rate" value={pct(t.errorRate, 2)} icon={TriangleAlert} tone={t.errorRate > 1 ? "danger" : "warning"} hint={`${num(t.errors)} failed · view details`} href="/latency" />
+            <CompactMetric label="Avg latency" value={`${num(t.latency)} ms`} icon={Timer} hint="Request-weighted · view details" href="/latency" />
+            <CompactMetric label="Time to first token" value={`${num(t.ttft)} ms`} icon={Timer} tone="gold" hint="Average across streamed responses" />
+          </div>
+
+          <div className="grid gap-6 xl:grid-cols-3">
+            <SectionCard
+              className="xl:col-span-2"
+              icon={Activity}
+              title={`${metricMeta[metric].label} over time`}
+              description={`${rangeLabel} · ${metricTotal} total`}
+              action={
+                <Tabs value={metric} onValueChange={(v) => setMetric(v as Metric)}>
+                  <TabsList aria-label="Chart metric">
+                    <TabsTrigger value="requests">Requests</TabsTrigger>
+                    <TabsTrigger value="cost">Spend</TabsTrigger>
+                    <TabsTrigger value="tokens">Tokens</TabsTrigger>
+                  </TabsList>
+                </Tabs>
+              }
+            >
+              {singleDay && <p className="mb-3 text-xs text-muted-foreground">Today is a partial day (to 10:00 UTC) — choose a longer range to see a trend.</p>}
+              {metric === "tokens" ? (
+                <>
+                  <AreaTrend data={series} xKey="date" stacked series={[{ key: "tokensIn", label: "Input tokens" }, { key: "tokensOut", label: "Output tokens", color: "var(--chart-2)" }]} format={compact} label="Tokens over time" />
+                  <div className="mt-3">
+                    <ChartLegend series={[{ key: "in", label: `Input ${compact(t.tokensIn)}` }, { key: "out", label: `Output ${compact(t.tokensOut)}`, color: "var(--chart-2)" }]} />
+                  </div>
+                </>
+              ) : (
+                <AreaTrend data={series} xKey="date" series={[{ key: metric, label: metricMeta[metric].label, color: metric === "cost" ? "var(--chart-2)" : undefined }]} format={metricMeta[metric].format} label={`${metricMeta[metric].label} over time`} />
+              )}
+            </SectionCard>
+
+            <SectionCard icon={PieChart} title="Spend by provider" description={rangeLabel}>
+              <Donut data={byProvider.map((p) => ({ name: p.name, value: p.cost }))} format={(v) => usd(v)} centerValue={usd(t.cost, 0)} centerLabel="Total spend" label="Spend by provider" />
+              <ul className="mt-4 space-y-2 text-sm">
+                {byProvider.map((p, i) => (
+                  <li key={p.id} className="flex items-center justify-between gap-2">
+                    <ChartLegend series={[{ key: p.id, label: p.name, color: `var(--chart-${(i % 5) + 1})` }]} />
+                    <span className="text-muted-foreground tabular">
+                      {usd(p.cost, 0)} · {pct(p.share)}
+                    </span>
+                  </li>
                 ))}
-              </SelectContent>
-            </Select>
-            <Select value={range} onValueChange={setRange}>
-              <SelectTrigger className="w-36" aria-label="Date range">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="7">Last 7 days</SelectItem>
-                <SelectItem value="14">Last 14 days</SelectItem>
-                <SelectItem value="30">Last 30 days</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button variant="outline" onClick={exportCsv}><Download /> Export CSV</Button>
-          </>
-        }
-      />
+              </ul>
+            </SectionCard>
+          </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Requests" value={compact(requests)} icon={Activity} hint={`${num(Math.round(requests / days))} / day avg`} />
-        <StatCard label="Spend" value={usd(cost)} icon={Coins} hint={`${usd(cost / days)} / day avg`} />
-        <StatCard label="Error rate" value={pct((errors / Math.max(1, requests)) * 100, 2)} icon={AlertTriangle} tone="danger" hint={`${num(errors)} failed requests`} />
-        <StatCard label="Avg latency" value={`${latency} ms`} icon={Timer} hint="Time to first token" />
-      </div>
+          <div className="grid gap-6 xl:grid-cols-2">
+            <SectionCard icon={Boxes} tone="gold" title="Spend by model" description={`${rangeLabel} · top ${Math.min(8, byModel.length)}`}>
+              <BarCompare data={byModel.slice(0, 8).map((m) => ({ name: m.name, cost: m.cost }))} xKey="name" horizontal series={[{ key: "cost", label: "Spend", color: "var(--chart-2)" }]} format={(v) => usd(v, 0)} height={Math.max(180, Math.min(8, byModel.length) * 38)} label="Spend by model" />
+            </SectionCard>
+            <div className="grid gap-6">
+              <SectionCard icon={Users} title="Spend by team" description={rangeLabel}>
+                <BarCompare data={byTeam.map((m) => ({ name: m.name, cost: m.cost }))} xKey="name" horizontal series={[{ key: "cost", label: "Spend" }]} format={(v) => usd(v, 0)} height={Math.max(120, byTeam.length * 40)} label="Spend by team" />
+              </SectionCard>
+              <SectionCard icon={Server} title="Request status distribution" description={`${rangeLabel} · error codes are an estimated split`}>
+                <DistributionBar items={status} total={t.requests} format={num} />
+              </SectionCard>
+            </div>
+          </div>
 
-      <SectionCard
-        title="Token volume"
-        description="Input and output tokens per day"
-        action={<ChartLegend series={[{ key: "tokensIn", label: "Input" }, { key: "tokensOut", label: "Output" }]} />}
-      >
-        <AreaTrend data={daily} xKey="date" stacked series={[{ key: "tokensIn", label: "Input tokens" }, { key: "tokensOut", label: "Output tokens" }]} format={compact} label="Token volume per day" height={300} />
-      </SectionCard>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <SectionCard title="Requests by model" icon={Sparkles} tone="gold">
-          <BarCompare data={byModel} xKey="model" horizontal series={[{ key: "requests", label: "Requests" }]} format={compact} label="Requests by model" height={Math.max(160, byModel.length * 44)} />
-        </SectionCard>
-        <SectionCard title="Error rate" icon={AlertTriangle} tone="danger" description="Share of failed requests per day">
-          <LineTrend data={daily} xKey="date" series={[{ key: "errorRate", label: "Error rate %", color: "var(--danger)" }]} format={(v) => `${v}%`} label="Error rate per day" height={Math.max(160, byModel.length * 44)} />
-        </SectionCard>
-      </div>
-
-      <SectionCard title="Cost by model" icon={Coins} tone="navy" description={`Last ${days} days`}>
-        <DataTable minWidth={640}>
-          <thead>
-            <tr>
-              <Th><SortHeader label="Model" {...headerProps("model")} /></Th>
-              <Th align="right"><SortHeader label="Requests" align="right" {...headerProps("requests")} /></Th>
-              <Th align="right"><SortHeader label="Tokens" align="right" {...headerProps("tokens")} /></Th>
-              <Th align="right"><SortHeader label="Cost" align="right" {...headerProps("cost")} /></Th>
-              <Th className="w-48">Share of spend</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {sorted.map((m) => {
-              const s = (m.cost / costTotal) * 100
-              return (
-                <Tr key={m.model}>
-                  <Td className="font-medium">{m.model}</Td>
-                  <Td align="right">{num(m.requests)}</Td>
-                  <Td align="right">{compact(m.tokens)}</Td>
-                  <Td align="right" className="font-medium">{usd(m.cost)}</Td>
-                  <Td>
-                    <div className="flex items-center gap-2">
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface" role="progressbar" aria-valuenow={Math.round(s)} aria-valuemin={0} aria-valuemax={100} aria-label={`${m.model} share`}>
-                        <div className="h-full rounded-full bg-navy" style={{ width: `${s}%` }} />
-                      </div>
-                      <span className="w-12 text-right text-xs text-muted-foreground tabular">{pct(s)}</span>
-                    </div>
-                  </Td>
-                </Tr>
-              )
-            })}
-          </tbody>
-        </DataTable>
-      </SectionCard>
+          <SectionCard
+            icon={Coins}
+            title="Usage breakdown"
+            description={`${rangeLabel} · sortable · totals match Cost Analytics for the same filters`}
+            action={
+              <Button variant="outline" size="sm" onClick={exportCsv}>
+                <Download /> Export CSV
+              </Button>
+            }
+          >
+            <Tabs value={dim} onValueChange={(v) => setDim(v as Dimension)}>
+              <div className="relative max-w-full overflow-x-auto">
+                <TabsList aria-label="Group usage by">
+                  <TabsTrigger value="model">By model</TabsTrigger>
+                  <TabsTrigger value="provider">By provider</TabsTrigger>
+                  <TabsTrigger value="team">By team</TabsTrigger>
+                  <TabsTrigger value="key">By API key</TabsTrigger>
+                </TabsList>
+              </div>
+              <TabsContent value={dim} className="mt-4">
+                <BreakdownTable key={`${dim}-${filtersSlug(filters)}`} rows={tableRows} dim={dim} columns={tableColumns} />
+              </TabsContent>
+            </Tabs>
+          </SectionCard>
+        </>
+      )}
     </div>
   )
 }

@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { creditHistory as seedCredits, orgs, refundRequests as seedRefunds, type RefundRequest } from "@/lib/mock-data"
 import { dateFmt, dateTimeFmt, usd } from "@/lib/format"
+import { useAppState } from "@/providers/app-state"
 
 type Refund = RefundRequest & { approvedAmount?: number; decidedAt?: string; decisionNote?: string }
 type Credit = (typeof seedCredits)[number]
@@ -44,6 +45,7 @@ export default function RefundsPage() {
   const [q, setQ] = React.useState("")
   const [openId, setOpenId] = React.useState<string | null>(null)
   const [issuing, setIssuing] = React.useState(false)
+  const { audit } = useAppState()
 
   const filtered = refunds.filter(
     (r) => (status === "all" || r.status === status) && `${r.org} ${r.reason} ${r.id} ${r.requester}`.toLowerCase().includes(q.toLowerCase()),
@@ -58,7 +60,7 @@ export default function RefundsPage() {
   return (
     <div className="space-y-8">
       <AdminPageHeader
-        title="Refunds & credits"
+        title="Refunds & Credits"
         description="Review refund requests, approve or reject with an audit trail, and issue account credits."
         actions={<Button onClick={() => setIssuing(true)}><Plus /> Issue credit</Button>}
       />
@@ -74,7 +76,7 @@ export default function RefundsPage() {
         title="Refund requests"
         action={<SearchInput value={q} onChange={setQ} placeholder="Search org, reason, ID…" />}
       >
-        <Tabs value={status} onValueChange={setStatus} className="mb-4">
+        <Tabs value={status} onValueChange={setStatus} className="relative mb-4 max-w-full overflow-x-auto">
           <TabsList>
             {(["pending", "approved", "rejected", "all"] as const).map((s) => (
               <TabsTrigger key={s} value={s} className="gap-1.5 capitalize">
@@ -122,11 +124,13 @@ export default function RefundsPage() {
           if (!selected) return
           decide(selected.id, { status: "approved", approvedAmount: amount })
           toast.success(`Refund ${selected.id} approved`, { description: `${usd(amount)} credited to ${selected.org}’s wallet (demo).` })
+          audit({ action: "Refund approved", resource: `${selected.id} · ${selected.org}`, description: `${usd(amount)} of ${usd(selected.amount)} requested — ${selected.reason}`, category: "billing" })
         }}
         onReject={(note) => {
           if (!selected) return
           decide(selected.id, { status: "rejected", decisionNote: note })
           toast(`Refund ${selected.id} rejected`, { description: "The requester will be notified with your reason." })
+          audit({ action: "Refund rejected", resource: `${selected.id} · ${selected.org}`, description: note, category: "billing" })
         }}
       />
 
@@ -138,6 +142,7 @@ export default function RefundsPage() {
               setCredits((cs) => [c, ...cs])
               setIssuing(false)
               toast.success(`${usd(c.amount)} credit issued`, { description: c.org })
+              audit({ action: "Credit issued", resource: c.org, description: `${usd(c.amount)} — ${c.reason}`, category: "billing" })
             }}
           />
         )}

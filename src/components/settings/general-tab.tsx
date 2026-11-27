@@ -20,7 +20,7 @@ const REGIONS = [
 ]
 
 export function GeneralTab() {
-  const { org } = useAppState()
+  const { org, audit } = useAppState()
   const [form, setForm] = React.useState({ name: org.name, slug: org.slug, description: "AI research and product team building assistants for logistics.", model: "claude-sonnet", region: "us-east" })
   const [errors, setErrors] = React.useState<Record<string, string>>({})
   const [saving, setSaving] = React.useState(false)
@@ -42,6 +42,7 @@ export function GeneralTab() {
     setTimeout(() => {
       setSaving(false)
       toast.success("Organization settings saved", { description: "Stored locally for this demo session only." })
+      audit({ action: "Organization settings updated", resource: form.name, description: `Slug ${form.slug} · default model ${form.model} · region ${form.region}.`, category: "organization" })
     }, 600)
   }
 

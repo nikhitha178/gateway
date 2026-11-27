@@ -7,23 +7,25 @@ import { FeatureGrid } from "@/components/marketing/feature-grid"
 import { CodePreview } from "@/components/marketing/code-preview"
 import { SiteFooter } from "@/components/marketing/site-footer"
 import { CapabilitiesSection, CategoriesSection, PricingHighlights, ProvidersSection, SectionHeading } from "@/components/marketing/sections"
+import { GatewaySection } from "@/components/marketing/gateway-section"
 import { ModelCard } from "@/components/shared/model-card"
 import { ToneIcon } from "@/components/shared/icon-tile"
 import { models, providers } from "@/lib/mock-data"
 
 const featured = models.filter((m) => m.featured)
 
+// Product facts from the demo catalogue — not production traffic claims.
 const stats = [
-  { value: `${models.length}+`, label: "Models in the catalogue" },
-  { value: String(providers.length), label: "Providers, one API" },
-  { value: "99.95%", label: "Routed request success" },
-  { value: "< 30 ms", label: "Gateway overhead" },
+  { value: String(models.length), label: "Models in the demo catalogue" },
+  { value: String(providers.length), label: "Providers behind one API" },
+  { value: "6", label: "Routing strategies" },
+  { value: "4", label: "Budget scopes: org, team, key, model" },
 ]
 
 const steps = [
   { n: "01", title: "Create your workspace", body: "Sign up, name your organization and invite your team in under two minutes." },
   { n: "02", title: "Pick your models", body: "Browse the marketplace, compare pricing and enable the models you need." },
-  { n: "03", title: "Ship with one key", body: "Call every model through a single endpoint and watch usage in real time." },
+  { n: "03", title: "Ship with one key", body: "Call every model through a single endpoint with routing, budgets and guardrails applied." },
 ]
 
 const plans = [
@@ -50,7 +52,7 @@ export default function HomePage() {
             align="left"
             eyebrow="Featured AI models"
             title="Find the right model for every job."
-            body="Transparent token pricing, context limits and live availability — side by side."
+            body="Transparent token pricing, context limits and availability — side by side."
             action={
               <Button asChild className="rounded-full">
                 <Link href="/marketplace">
@@ -65,6 +67,8 @@ export default function HomePage() {
             ))}
           </div>
         </section>
+
+        <GatewaySection />
 
         <CapabilitiesSection />
 

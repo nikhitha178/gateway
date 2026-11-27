@@ -1,236 +1,259 @@
 "use client"
 
 import * as React from "react"
-import { RefreshCw, SearchX } from "lucide-react"
+import { useRouter, useSearchParams } from "next/navigation"
+import { CircleCheck, Coins, Download, GitBranch, RefreshCw, RotateCcw, SearchX, Timer, TriangleAlert } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { Switch } from "@/components/ui/switch"
+import { Label } from "@/components/ui/label"
 import { PageHeader } from "@/components/shared/page-header"
 import { SectionCard } from "@/components/shared/section-card"
 import { SearchInput } from "@/components/shared/search-input"
+import { EmptyState } from "@/components/shared/empty-state"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { ProviderAvatar } from "@/components/shared/provider-avatar"
-import { CopyButton } from "@/components/shared/copy-button"
-import { EmptyState } from "@/components/shared/empty-state"
-import { TableSkeleton } from "@/components/shared/skeletons"
 import { DataTable, Td, Th, Tr } from "@/components/shared/data-table"
-import { Pagination, usePagination } from "@/components/shared/pagination"
 import { SortHeader, useSort } from "@/components/shared/sortable"
-import { modelById, providerById, requestLogs, type RequestLog } from "@/lib/mock-data"
-import { dateTimeFmt, num } from "@/lib/format"
+import { Pagination, usePagination } from "@/components/shared/pagination"
+import { TableSkeleton } from "@/components/shared/skeletons"
+import { CompactMetric } from "@/components/observability/metrics"
+import { LogDetail } from "@/components/observability/log-detail"
+import { downloadCsv } from "@/lib/analytics"
+import { requestLogs, teamById, teams, type RequestLog } from "@/lib/gateway-data"
+import { modelById, providerById } from "@/lib/mock-data"
+import { dateTimeFmt, num, pct, usd } from "@/lib/format"
 
-type StatusFilter = "all" | "success" | "client" | "server" | "rate"
-const statusMatch: Record<StatusFilter, (s: number) => boolean> = {
-  all: () => true,
-  success: (s) => s === 200,
-  client: (s) => s >= 400 && s < 500 && s !== 429,
-  server: (s) => s >= 500,
-  rate: (s) => s === 429,
-}
-const statusText: Record<number, string> = { 200: "OK", 400: "Bad request", 401: "Unauthorized", 429: "Rate limited", 500: "Server error", 503: "Unavailable" }
+type StatusClass = "all" | "success" | "4xx" | "429" | "5xx" | "timeout"
+const statusClasses: { value: StatusClass; label: string }[] = [
+  { value: "all", label: "All statuses" },
+  { value: "success", label: "Success (2xx)" },
+  { value: "4xx", label: "Client error (400/401)" },
+  { value: "429", label: "Rate limited (429)" },
+  { value: "5xx", label: "Server error (5xx)" },
+  { value: "timeout", label: "Timeout (408)" },
+]
+const matchesStatus = (s: number, c: StatusClass) =>
+  c === "all" || (c === "success" && s === 200) || (c === "4xx" && (s === 400 || s === 401)) || (c === "429" && s === 429) || (c === "5xx" && s >= 500) || (c === "timeout" && s === 408)
 
-const rows = requestLogs.map((r) => ({ ...r, tokens: r.tokensIn + r.tokensOut }))
-type Row = (typeof rows)[number]
-const logModels = Array.from(new Set(requestLogs.map((r) => r.model)))
-const logKeys = Array.from(new Set(requestLogs.map((r) => r.keyName)))
+type Row = RequestLog & { tokens: number; modelName: string }
+const rows: Row[] = requestLogs.map((l) => ({ ...l, tokens: l.tokensIn + l.tokensOut, modelName: modelById(l.model)?.name ?? l.model }))
+const uniq = <T,>(xs: T[]) => [...new Set(xs)]
+const modelOpts = uniq(rows.map((r) => r.model)).map((id) => ({ value: id, label: modelById(id)?.name ?? id })).sort((a, b) => a.label.localeCompare(b.label))
+const providerOpts = uniq(rows.map((r) => r.providerId)).map((id) => ({ value: id, label: providerById(id).name }))
+const keyOpts = uniq(rows.map((r) => r.keyId)).map((id) => ({ value: id, label: rows.find((r) => r.keyId === id)!.keyName }))
 
-function Detail({ label, children }: { label: string; children: React.ReactNode }) {
+function Pick({ label, value, onChange, options, all, width = "w-40" }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; all: string; width?: string }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 text-right font-medium">{children}</dd>
-    </div>
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger size="sm" className={`${width} bg-background`} aria-label={label}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="all">{all}</SelectItem>
+        {options.map((o) => (
+          <SelectItem key={o.value} value={o.value}>
+            {o.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }
 
-function payloads(r: RequestLog) {
-  const request = {
-    model: r.model,
-    messages: [
-      { role: "system", content: "You are a helpful assistant." },
-      { role: "user", content: "Summarise the latest support ticket." },
-    ],
-    max_tokens: 1024,
-  }
-  const response =
-    r.status === 200
-      ? { id: r.id, object: "chat.completion", model: r.model, choices: [{ index: 0, message: { role: "assistant", content: "The customer reports intermittent timeouts…" }, finish_reason: "stop" }], usage: { prompt_tokens: r.tokensIn, completion_tokens: r.tokensOut, total_tokens: r.tokensIn + r.tokensOut } }
-      : { error: { type: statusText[r.status]?.toLowerCase().replace(/\s/g, "_"), code: r.status, message: r.status === 429 ? "Rate limit exceeded for key. Retry after 2s." : `Upstream returned ${r.status}.` } }
-  return { request: JSON.stringify(request, null, 2), response: JSON.stringify(response, null, 2) }
-}
-
-export default function LogsPage() {
-  const [query, setQuery] = React.useState("")
-  const [status, setStatus] = React.useState<StatusFilter>("all")
+function LogsView() {
+  const params = useSearchParams()
+  const router = useRouter()
+  const [q, setQ] = React.useState("")
+  const [status, setStatus] = React.useState<StatusClass>("all")
   const [model, setModel] = React.useState("all")
+  const [provider, setProvider] = React.useState("all")
+  const [team, setTeam] = React.useState("all")
   const [key, setKey] = React.useState("all")
-  const [loading, setLoading] = React.useState(false)
-  const [selected, setSelected] = React.useState<Row | null>(null)
+  const [fallbackOnly, setFallbackOnly] = React.useState(false)
+  const [refreshing, setRefreshing] = React.useState(false)
+  const [selectedId, setSelectedId] = React.useState<string | null>(params.get("request"))
 
   const filtered = React.useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const s = q.trim().toLowerCase()
     return rows.filter(
       (r) =>
-        statusMatch[status](r.status) &&
+        matchesStatus(r.status, status) &&
         (model === "all" || r.model === model) &&
-        (key === "all" || r.keyName === key) &&
-        (!q || r.id.includes(q) || r.model.includes(q) || (modelById(r.model)?.name.toLowerCase().includes(q) ?? false) || r.keyName.includes(q)),
+        (provider === "all" || r.providerId === provider) &&
+        (team === "all" || r.teamId === team) &&
+        (key === "all" || r.keyId === key) &&
+        (!fallbackOnly || !!r.fallbackFrom) &&
+        (!s || [r.id, r.modelName, r.model, r.keyName].some((x) => x.toLowerCase().includes(s))),
     )
-  }, [query, status, model, key])
+  }, [q, status, model, provider, team, key, fallbackOnly])
 
-  const { sorted, headerProps } = useSort<Row>(filtered, "time")
-  const pager = usePagination(sorted, 15)
-  const { setPage } = pager
-  React.useEffect(() => setPage(1), [query, status, model, key, setPage])
+  const { sorted, headerProps } = useSort(filtered, "time")
+  const pg = usePagination(sorted, 20)
+  const selected = rows.find((r) => r.id === selectedId) ?? null
+  const active = (q ? 1 : 0) + [status, model, provider, team, key].filter((v) => v !== "all").length + (fallbackOnly ? 1 : 0)
 
-  const refresh = () => {
-    setLoading(true)
-    setTimeout(() => {
-      setLoading(false)
-      toast.success("Logs refreshed")
-    }, 700)
-  }
-  const reset = () => {
-    setQuery("")
+  const ok = filtered.filter((r) => r.status === 200).length
+  const avgLatency = filtered.length ? Math.round(filtered.reduce((s, r) => s + r.latency, 0) / filtered.length) : 0
+  const cost = filtered.reduce((s, r) => s + r.cost, 0)
+
+  const resetFilters = () => {
+    setQ("")
     setStatus("all")
     setModel("all")
+    setProvider("all")
+    setTeam("all")
     setKey("all")
+    setFallbackOnly(false)
+    pg.setPage(1)
+  }
+  const refresh = () => {
+    setRefreshing(true)
+    setTimeout(() => {
+      setRefreshing(false)
+      toast("Logs refreshed", { description: "Demo sample — no new requests arrive in this frontend." })
+    }, 700)
+  }
+  const exportCsv = () => {
+    if (!sorted.length) return toast.error("Nothing to export")
+    downloadCsv(
+      "peafox-request-logs-sample.csv",
+      sorted.map((r) => ({ timestamp: r.time, request_id: r.id, model: r.modelName, provider: providerById(r.providerId).name, api_key: r.keyName, team: teamById(r.teamId)?.name ?? "", status: r.status, latency_ms: r.latency, input_tokens: r.tokensIn, output_tokens: r.tokensOut, total_tokens: r.tokens, cost_usd: r.cost, fallback_from: r.fallbackFrom ? modelById(r.fallbackFrom)?.name ?? r.fallbackFrom : "", retries: r.retries })),
+    )
+    toast.success("CSV exported", { description: `${sorted.length} requests` })
+  }
+  const openRow = (id: string) => setSelectedId(id)
+  const closeRow = (open: boolean) => {
+    if (open) return
+    setSelectedId(null)
+    if (params.get("request")) router.replace("/logs", { scroll: false })
   }
 
-  const detail = selected ? payloads(selected) : null
-
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
-        title="Request logs"
-        description="Inspect individual API requests, latencies, token counts and errors."
-        actions={<Button variant="outline" onClick={refresh} disabled={loading}><RefreshCw className={loading ? "animate-spin" : undefined} /> Refresh</Button>}
+        title="Request Logs"
+        description="Per-request metadata for the gateway. Prompt and response content is not logged."
+        actions={
+          <>
+            <Button variant="outline" onClick={refresh} disabled={refreshing}>
+              <RefreshCw className={refreshing ? "animate-spin" : undefined} /> Refresh
+            </Button>
+            <Button variant="outline" onClick={exportCsv}>
+              <Download /> Export CSV
+            </Button>
+          </>
+        }
       />
 
-      <SectionCard bodyClassName="pt-5">
-        <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
-          <SearchInput value={query} onChange={setQuery} placeholder="Search request ID, model or key…" label="Search logs" className="lg:w-80" />
-          <div className="flex flex-wrap gap-2 lg:ml-auto">
-            <Select value={status} onValueChange={(v) => setStatus(v as StatusFilter)}>
-              <SelectTrigger size="sm" className="w-40" aria-label="Status"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All statuses</SelectItem>
-                <SelectItem value="success">Success (2xx)</SelectItem>
-                <SelectItem value="client">Client error (4xx)</SelectItem>
-                <SelectItem value="server">Server error (5xx)</SelectItem>
-                <SelectItem value="rate">Rate limited (429)</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={model} onValueChange={setModel}>
-              <SelectTrigger size="sm" className="w-44" aria-label="Model"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All models</SelectItem>
-                {logModels.map((m) => (
-                  <SelectItem key={m} value={m}>{modelById(m)?.name ?? m}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={key} onValueChange={setKey}>
-              <SelectTrigger size="sm" className="w-44" aria-label="API key"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All API keys</SelectItem>
-                {logKeys.map((k) => (
-                  <SelectItem key={k} value={k}>{k}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <CompactMetric label="Requests shown" value={num(filtered.length)} icon={GitBranch} hint={`of ${rows.length} in the sample`} />
+        <CompactMetric label="Success rate" value={pct(filtered.length ? (ok / filtered.length) * 100 : 0, 1)} icon={CircleCheck} tone="success" hint="Failures are over-represented in the sample" />
+        <CompactMetric label="Avg latency" value={`${num(avgLatency)} ms`} icon={Timer} hint="Across shown requests" />
+        <CompactMetric label="Cost" value={usd(cost, 4)} icon={Coins} tone="gold" hint="Across shown requests" />
+      </div>
+
+      <SectionCard
+        icon={TriangleAlert}
+        tone="neutral"
+        title="Recent request sample · last 24h"
+        description="A representative sample drawn from the same traffic as Usage Analytics. Aggregate totals live in Usage and Cost Analytics."
+      >
+        <div className="mb-4 flex flex-col gap-3">
+          <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+            <SearchInput value={q} onChange={(v) => { setQ(v); pg.setPage(1) }} placeholder="Search request ID, model or key…" label="Search logs" className="lg:w-80" />
+            <div className="flex items-center gap-2 lg:ml-auto">
+              <Switch id="fallback-only" checked={fallbackOnly} onCheckedChange={(v) => { setFallbackOnly(v); pg.setPage(1) }} />
+              <Label htmlFor="fallback-only" className="text-sm">Fallbacks only</Label>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Pick label="Status" value={status} onChange={(v) => { setStatus(v as StatusClass); pg.setPage(1) }} options={statusClasses.slice(1)} all="All statuses" width="w-48" />
+            <Pick label="Model" value={model} onChange={(v) => { setModel(v); pg.setPage(1) }} options={modelOpts} all="All models" width="w-44" />
+            <Pick label="Provider" value={provider} onChange={(v) => { setProvider(v); pg.setPage(1) }} options={providerOpts} all="All providers" />
+            <Pick label="Team" value={team} onChange={(v) => { setTeam(v); pg.setPage(1) }} options={teams.map((t) => ({ value: t.id, label: t.name }))} all="All teams" width="w-36" />
+            <Pick label="API key" value={key} onChange={(v) => { setKey(v); pg.setPage(1) }} options={keyOpts} all="All API keys" width="w-44" />
+            {active > 0 && (
+              <Button variant="ghost" size="sm" onClick={resetFilters}>
+                <RotateCcw /> Clear ({active})
+              </Button>
+            )}
           </div>
         </div>
 
-        {loading ? (
+        {refreshing ? (
           <TableSkeleton rows={8} />
         ) : filtered.length === 0 ? (
-          <EmptyState icon={SearchX} title="No requests found" description="No requests match these filters. Try widening your search." action={<Button variant="outline" onClick={reset}>Reset filters</Button>} />
+          <EmptyState icon={SearchX} title="No requests match" description="Try a different search or clear some filters." action={<Button variant="outline" onClick={resetFilters}>Clear filters</Button>} />
         ) : (
           <>
-            <DataTable minWidth={900}>
+            <DataTable minWidth={1320}>
               <thead>
                 <tr>
-                  <Th><SortHeader label="Time" {...headerProps("time")} /></Th>
+                  <Th><SortHeader label="Timestamp" {...headerProps("time")} /></Th>
                   <Th>Request ID</Th>
-                  <Th>Model</Th>
-                  <Th>Status</Th>
+                  <Th><SortHeader label="Model" {...headerProps("modelName")} /></Th>
+                  <Th>Provider</Th>
+                  <Th><SortHeader label="API key" {...headerProps("keyName")} /></Th>
+                  <Th>Team</Th>
+                  <Th><SortHeader label="Status" {...headerProps("status")} /></Th>
                   <Th align="right"><SortHeader label="Latency" align="right" {...headerProps("latency")} /></Th>
-                  <Th align="right"><SortHeader label="Tokens" align="right" {...headerProps("tokens")} /></Th>
+                  <Th align="right"><SortHeader label="In" align="right" {...headerProps("tokensIn")} /></Th>
+                  <Th align="right"><SortHeader label="Out" align="right" {...headerProps("tokensOut")} /></Th>
+                  <Th align="right"><SortHeader label="Total" align="right" {...headerProps("tokens")} /></Th>
                   <Th align="right"><SortHeader label="Cost" align="right" {...headerProps("cost")} /></Th>
-                  <Th>Key</Th>
+                  <Th>Fallback</Th>
                 </tr>
               </thead>
               <tbody>
-                {pager.slice.map((r) => (
-                  <Tr key={r.id} onClick={() => setSelected(r)} label={`View request ${r.id}`}>
+                {pg.slice.map((r) => (
+                  <Tr key={r.id} onClick={() => openRow(r.id)} label={`Open request ${r.id}`}>
                     <Td className="whitespace-nowrap text-muted-foreground tabular">{dateTimeFmt(r.time)}</Td>
                     <Td className="font-mono text-xs">{r.id}</Td>
+                    <Td className="font-medium whitespace-nowrap">{r.modelName}</Td>
                     <Td>
-                      <div className="flex items-center gap-2 whitespace-nowrap">
-                        <ProviderAvatar providerId={r.providerId} size="sm" />
-                        {modelById(r.model)?.name}
-                      </div>
+                      <span className="flex items-center gap-1.5 whitespace-nowrap">
+                        <ProviderAvatar providerId={r.providerId} size="sm" /> {providerById(r.providerId).name}
+                      </span>
                     </Td>
-                    <Td><StatusBadge status={String(r.status)}>{r.status} {statusText[r.status]}</StatusBadge></Td>
+                    <Td className="font-mono text-xs whitespace-nowrap">{r.keyName}</Td>
+                    <Td className="whitespace-nowrap">{teamById(r.teamId)?.name}</Td>
+                    <Td>
+                      <StatusBadge status={String(r.status)}>{r.status}</StatusBadge>
+                    </Td>
                     <Td align="right">{num(r.latency)} ms</Td>
+                    <Td align="right">{num(r.tokensIn)}</Td>
+                    <Td align="right">{num(r.tokensOut)}</Td>
                     <Td align="right">{num(r.tokens)}</Td>
-                    <Td align="right">${r.cost.toFixed(4)}</Td>
-                    <Td className="text-muted-foreground">{r.keyName}</Td>
+                    <Td align="right">{usd(r.cost, 5)}</Td>
+                    <Td>
+                      {r.fallbackFrom ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-icon-gold-bg px-2 py-0.5 text-xs font-medium whitespace-nowrap text-icon-gold ring-1 ring-gold/25">
+                          <GitBranch className="size-3" aria-hidden /> from {modelById(r.fallbackFrom)?.name}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </Td>
                   </Tr>
                 ))}
               </tbody>
             </DataTable>
-            <Pagination {...pager} />
+            <Pagination {...pg} />
           </>
         )}
       </SectionCard>
 
-      <Sheet open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
-        <SheetContent side="right" className="w-full gap-0 overflow-y-auto sm:max-w-lg">
-          {selected && detail && (
-            <>
-              <SheetHeader className="border-b p-6">
-                <div className="flex items-center gap-2">
-                  <StatusBadge status={String(selected.status)}>{selected.status} {statusText[selected.status]}</StatusBadge>
-                  <span className="text-xs text-muted-foreground">{dateTimeFmt(selected.time)} UTC</span>
-                </div>
-                <SheetTitle className="font-mono text-base">{selected.id}</SheetTitle>
-                <SheetDescription>{selected.endpoint}</SheetDescription>
-              </SheetHeader>
-              <div className="space-y-6 p-6">
-                <dl className="divide-y">
-                  <Detail label="Request ID">
-                    <span className="inline-flex items-center gap-1 font-mono text-xs">{selected.id}<CopyButton value={selected.id} size="icon-xs" label="Request ID copied" /></span>
-                  </Detail>
-                  <Detail label="Model">
-                    <span className="inline-flex items-center gap-1 font-mono text-xs">{selected.model}<CopyButton value={selected.model} size="icon-xs" label="Model ID copied" /></span>
-                  </Detail>
-                  <Detail label="Provider">
-                    <span className="inline-flex items-center gap-2"><ProviderAvatar providerId={selected.providerId} size="sm" />{providerById(selected.providerId).name}</span>
-                  </Detail>
-                  <Detail label="Latency">{num(selected.latency)} ms</Detail>
-                  <Detail label="Input tokens">{num(selected.tokensIn)}</Detail>
-                  <Detail label="Output tokens">{num(selected.tokensOut)}</Detail>
-                  <Detail label="Cost">${selected.cost.toFixed(5)}</Detail>
-                  <Detail label="API key">{selected.keyName}</Detail>
-                </dl>
-                {(["request", "response"] as const).map((k) => (
-                  <div key={k} className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-semibold capitalize">{k}</h3>
-                      <CopyButton value={detail[k]} label={`${k === "request" ? "Request" : "Response"} copied`} />
-                    </div>
-                    <pre className="max-h-64 overflow-auto rounded-xl bg-surface p-4 font-mono text-xs leading-relaxed">{detail[k]}</pre>
-                  </div>
-                ))}
-                <p className="text-xs text-muted-foreground">Payloads are illustrative mock data.</p>
-              </div>
-            </>
-          )}
-        </SheetContent>
-      </Sheet>
+      <LogDetail log={selected} onOpenChange={closeRow} />
     </div>
+  )
+}
+
+export default function LogsPage() {
+  return (
+    <React.Suspense fallback={<TableSkeleton rows={10} />}>
+      <LogsView />
+    </React.Suspense>
   )
 }

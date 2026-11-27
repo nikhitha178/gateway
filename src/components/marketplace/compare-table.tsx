@@ -37,7 +37,7 @@ const rows: Row[] = [
 
 export function CompareTable({ items }: { items: Model[] }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full border-separate border-spacing-0 text-sm" style={{ minWidth: 180 + items.length * 180 }}>
         <thead>
           <tr>

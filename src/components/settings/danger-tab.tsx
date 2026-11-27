@@ -18,7 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { useAppState } from "@/providers/app-state"
-import { members } from "@/lib/mock-data"
+import { members } from "@/lib/gateway-data"
 
 export function DangerTab() {
   const { org } = useAppState()

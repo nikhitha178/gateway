@@ -7,8 +7,8 @@ import { Logo } from "@/components/brand/logo"
 type FooterLink = { l: string; h?: string }
 
 const cols: { title: string; links: FooterLink[] }[] = [
-  { title: "Product", links: [{ l: "Home", h: "/" }, { l: "Explore models", h: "/marketplace" }, { l: "Dashboard", h: "/dashboard" }, { l: "Usage analytics", h: "/usage" }, { l: "API keys", h: "/api-keys" }] },
-  { title: "Platform", links: [{ l: "Providers", h: "/admin/providers" }, { l: "Pricing & markup", h: "/admin/pricing" }, { l: "Reconciliation", h: "/admin/reconciliation" }, { l: "Audit log", h: "/admin/organizations" }] },
+  { title: "Product", links: [{ l: "Home", h: "/" }, { l: "Explore models", h: "/marketplace" }, { l: "Dashboard", h: "/dashboard" }, { l: "Routing & fallbacks", h: "/routing" }, { l: "Virtual API keys", h: "/api-keys" }] },
+  { title: "Gateway", links: [{ l: "Providers", h: "/providers" }, { l: "Budgets & limits", h: "/budgets" }, { l: "Guardrails", h: "/guardrails" }, { l: "Cost analytics", h: "/costs" }, { l: "Audit logs", h: "/admin/audit-logs" }] },
   { title: "Company", links: [{ l: "About" }, { l: "Careers" }, { l: "Customers" }, { l: "Contact" }] },
   { title: "Resources", links: [{ l: "Get started", h: "/sign-up" }, { l: "Onboarding tour", h: "/onboarding" }, { l: "Request logs", h: "/logs" }, { l: "Documentation" }] },
 ]

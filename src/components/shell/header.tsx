@@ -2,7 +2,8 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { Bell, House, Menu, Search } from "lucide-react"
+import { Bell, FlaskConical, House, Menu, Search } from "lucide-react"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
@@ -16,9 +17,9 @@ import { models } from "@/lib/mock-data"
 import { useAppState } from "@/providers/app-state"
 
 const notifications = [
-  { title: "DeepSeek circuit breaker opened", body: "Traffic re-routed to fallback models.", time: "12m ago", tone: "bg-danger" },
-  { title: "Wallet below threshold", body: "Quanta Retail balance under $1,000.", time: "1h ago", tone: "bg-warning" },
-  { title: "New model available", body: "Gemini Flash is now in the marketplace.", time: "Yesterday", tone: "bg-info" },
+  { title: "DeepSeek circuit breaker open", body: "code-assist traffic is falling back to gpt-4o.", time: "6h ago", tone: "bg-danger" },
+  { title: "Platform team at 91% of budget", body: "Hard limit switches traffic to gpt-4o-mini at 100%.", time: "Today", tone: "bg-warning" },
+  { title: "Google degraded", body: "Elevated latency and errors over the last 4 days.", time: "Ongoing", tone: "bg-warning" },
 ]
 
 export function Header() {
@@ -51,6 +52,17 @@ export function Header() {
       <div className="min-w-0 flex-1">
         <Breadcrumbs />
       </div>
+
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span tabIndex={0} className="hidden shrink-0 items-center gap-1.5 rounded-full bg-icon-gold-bg px-2.5 py-1 text-[11px] font-semibold text-icon-gold ring-1 ring-gold/25 sm:inline-flex">
+            <FlaskConical className="size-3.5" strokeWidth={1.75} aria-hidden /> Demo data
+          </span>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" className="max-w-64 text-center">
+          Every figure here — traffic, provider health, spend and security events — is simulated. No real providers, payments or keys are connected.
+        </TooltipContent>
+      </Tooltip>
 
       <button
         type="button"

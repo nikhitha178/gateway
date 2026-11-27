@@ -32,6 +32,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { exchangeRates as seedRates, markupRules as seedRules, models, orgs, providerById, providers, type MarkupRule } from "@/lib/mock-data"
+import { useAppState } from "@/providers/app-state"
 import { dateFmt, dateTimeFmt, num, pct, usd } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -42,6 +43,7 @@ const marginOf = (markup: number) => (markup / (100 + markup)) * 100
 const priceWith = (base: number, markup: number) => base * (1 + markup / 100)
 
 export default function PricingPage() {
+  const { audit } = useAppState()
   const [saved, setSaved] = React.useState<MarkupMap>(initialMarkups)
   const [draft, setDraft] = React.useState<MarkupMap>(initialMarkups)
   const dirtyIds = Object.keys(draft).filter((id) => draft[id] !== saved[id])
@@ -49,13 +51,13 @@ export default function PricingPage() {
   return (
     <div className="space-y-8">
       <AdminPageHeader
-        title="Pricing & markup"
+        title="Pricing & Markup"
         description="Configure provider costs, model-level markups and currency conversion. Changes apply to new requests only."
       />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <Tabs defaultValue="models" className="min-w-0 gap-6">
-          <div className="-mx-1 overflow-x-auto px-1">
+          <div className="relative -mx-1 overflow-x-auto px-1">
             <TabsList>
               <TabsTrigger value="models">Model pricing</TabsTrigger>
               <TabsTrigger value="providers">Provider pricing</TabsTrigger>
@@ -99,6 +101,7 @@ export default function PricingPage() {
               onClick={() => {
                 setSaved(draft)
                 toast.success("Pricing published", { description: `${dirtyIds.length} model price${dirtyIds.length > 1 ? "s" : ""} updated (demo).` })
+                audit({ action: "Model pricing published", resource: `${dirtyIds.length} model${dirtyIds.length > 1 ? "s" : ""}`, description: `Markup changed for ${dirtyIds.join(", ")}.`, category: "pricing" })
               }}
             >
               Save changes
@@ -310,6 +313,7 @@ const targetsFor = (scope: MarkupRule["scope"]) =>
   scope === "global" ? ["All models"] : scope === "provider" ? providers.map((p) => p.name) : scope === "model" ? models.map((m) => m.name) : Array.from(new Set(orgs.map((o) => o.plan)))
 
 function MarkupRules() {
+  const { audit } = useAppState()
   const [rules, setRules] = React.useState<MarkupRule[]>(seedRules)
   const [adding, setAdding] = React.useState(false)
   const [deleting, setDeleting] = React.useState<MarkupRule | null>(null)
@@ -372,6 +376,7 @@ function MarkupRules() {
               setRules((rs) => [rule, ...rs])
               setAdding(false)
               toast.success("Markup rule added", { description: `${scopeLabels[rule.scope]} · ${rule.target} · ${pct(rule.markup)}` })
+              audit({ action: "Markup rule added", resource: rule.target, description: `${scopeLabels[rule.scope]} markup ${pct(rule.markup)}.`, category: "pricing" })
             }}
           />
         )}
@@ -481,6 +486,7 @@ function AddRuleDialog({ onAdd, onCancel }: { onAdd: (r: MarkupRule) => void; on
 type Rate = (typeof seedRates)[number] & { manual?: boolean }
 
 function ExchangeRates() {
+  const { audit } = useAppState()
   const [rates, setRates] = React.useState<Rate[]>(seedRates)
   const [refreshing, setRefreshing] = React.useState(false)
   const [overriding, setOverriding] = React.useState<Rate | null>(null)
@@ -565,6 +571,7 @@ function ExchangeRates() {
               if (error || !overriding) return
               setRates((rs) => rs.map((x) => (x.code === overriding.code ? { ...x, rate: +n.toFixed(4), change: 0, manual: true, updated: new Date().toISOString() } : x)))
               toast.success(`${overriding.code} rate overridden`, { description: `1 USD = ${n} ${overriding.code}` })
+              audit({ action: "Exchange rate overridden", resource: `USD → ${overriding.code}`, description: `1 USD = ${n} ${overriding.code}`, category: "pricing" })
               setOverriding(null)
             }}
           >

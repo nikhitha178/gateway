@@ -9,6 +9,13 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // The floating dev-mode badge sits on top of the sidebar's collapse control.
   devIndicators: false,
+  // Providers and Organizations moved out of the admin area into the gateway navigation.
+  async redirects() {
+    return [
+      { source: "/admin/providers", destination: "/providers", permanent: false },
+      { source: "/admin/organizations", destination: "/organizations", permanent: false },
+    ]
+  },
 }
 
 export default nextConfig
