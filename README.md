@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Peafox — AI Marketplace (frontend)
 
-## Getting Started
+Peafox is a frontend-only demo of an AI marketplace dashboard and admin console. It covers model discovery, providers, API keys, usage, the wallet and admin operations.
 
-First, run the development server:
+> **Frontend only.** There is no backend, database, real authentication, payment processing or AI provider calls. All data comes from `src/lib/mock-data.ts` and local React state, and it resets when you reload the page.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start   # production build
+npm run lint
+npx tsc --noEmit   # type-check
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Requires Node 18.18+ (tested on Node 22).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · shadcn/ui (Radix) · Lucide React · Recharts · next-themes · sonner
 
-## Learn More
+## Routes
 
-To learn more about Next.js, take a look at the following resources:
+| Area | Routes |
+| --- | --- |
+| Entry | `/` (hero), `/sign-in`, `/sign-up`, `/setup-organization`, `/onboarding` |
+| Workspace | `/dashboard`, `/marketplace`, `/marketplace/[id]`, `/usage`, `/logs`, `/api-keys` |
+| Billing | `/wallet`, `/invoices`, `/settings` |
+| Admin | `/admin/pricing`, `/admin/reports`, `/admin/refunds`, `/admin/reconciliation`, `/admin/providers`, `/admin/organizations` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Design system
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Tokens:** all colours are defined in `src/app/globals.css` as CSS variables for light and dark mode. Tailwind exposes them as utilities such as `bg-navy`, `text-gold`, `bg-surface`, `bg-elevated`, `text-muted-foreground`, `bg-success-soft`.
+- **Brand:** Navy `#172B4D` is the primary colour and Gold `#D6A94D` is the secondary accent. In dark mode, navy is lifted to a lighter blue so that it stays readable on black.
+- **Themes:** Light, Dark and System, using `next-themes`. You can switch the theme from the header, the user menu, Settings → Preferences and onboarding.
+- **Motion:** motion is kept subtle. All animation is disabled under `prefers-reduced-motion`.
 
-## Deploy on Vercel
+## Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+  app/            routes (App Router); (auth) and (app) route groups
+  components/
+    ui/           shadcn/ui primitives
+    shared/       reusable building blocks (cards, tables, badges, pagination…)
+    charts/       Recharts wrappers themed via CSS variables
+    shell/        sidebar, header, breadcrumbs, org switcher, user menu
+    marketing/    landing page sections
+    onboarding/ marketplace/ billing/ keys/ settings/ admin/  feature components
+  lib/            mock data, formatters, utils
+  providers/      theme + demo app state (wallet, API keys, organizations)
+```
