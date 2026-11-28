@@ -6,6 +6,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { AreaTrend, Donut } from "@/components/charts/charts"
 import { CompactStat, HeadlineMetric, Panel, PanelLink, RecentActivity, RecentTransactions, WalletFeature, WelcomeHeader } from "@/components/dashboard/widgets"
+import { PlatformScope } from "@/components/dashboard/platform-scope"
 import { useAppState } from "@/providers/app-state"
 import { currentUser } from "@/lib/mock-data"
 import { requestLogs, unsettledToday } from "@/lib/gateway-data"
@@ -20,7 +21,7 @@ const metricMeta: Record<Metric, { label: string; format: (v: number) => string;
 }
 
 export default function DashboardPage() {
-  const { org, balance, keys, transactions, providers } = useAppState()
+  const { org, balance, keys, transactions, providers, isAdmin } = useAppState()
   const [range, setRange] = React.useState<RangeKey>("mtd")
   const [metric, setMetric] = React.useState<Metric>("cost")
 
@@ -52,6 +53,9 @@ export default function DashboardPage() {
       <h1 className="sr-only">Overview</h1>
 
       <WelcomeHeader firstName={currentUser.name.split(" ")[0]} orgName={org.name} available={available} totalProviders={providers.items.length} />
+
+      {/* ---------------- platform scope ---------------- */}
+      <PlatformScope showAdmin={isAdmin} />
 
       {/* ---------------- summary ---------------- */}
       <section aria-labelledby="summary-heading" className="space-y-4">

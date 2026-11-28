@@ -78,3 +78,42 @@ export function InvoiceView({ invoice, billing }: { invoice: InvoiceRecord; bill
     </article>
   )
 }
+
+/**
+ * Download an invoice as a standalone, printable HTML document (generated in the browser —
+ * no server, no PDF library). Open it and use Print → Save as PDF for a PDF copy.
+ */
+export function downloadInvoice(invoice: InvoiceRecord, billing: BillingDetails) {
+  const esc = (v: string) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!)
+  const total = invoice.amount + invoice.tax
+  const rows = invoice.items
+    .map((it) => `<tr><td>${esc(it.description)}</td><td class="r">${esc(it.quantity)}</td><td class="r">${esc(usd(it.amount))}</td></tr>`)
+    .join("")
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Invoice ${esc(invoice.number)} · Peafox</title>
+<style>
+  body{font:14px/1.5 -apple-system,Segoe UI,Inter,Arial,sans-serif;color:#1D1D1F;max-width:760px;margin:40px auto;padding:0 24px}
+  h1{font-size:22px;margin:0;color:#172B4D} .muted{color:#6E6E73} .r{text-align:right}
+  header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #D6A94D;padding-bottom:16px}
+  table{width:100%;border-collapse:collapse;margin-top:24px} th,td{padding:10px 8px;border-bottom:1px solid #E5E5EA;text-align:left}
+  th{font-size:12px;color:#6E6E73;font-weight:600} .tot td{border:0;padding:4px 8px} .grand td{font-weight:700;font-size:16px;color:#172B4D}
+  .cols{display:flex;gap:48px;margin-top:24px} .badge{display:inline-block;padding:2px 10px;border-radius:999px;background:#FAF3E3;color:#8a6418;font-size:12px;font-weight:600;text-transform:uppercase}
+  footer{margin-top:40px;font-size:12px;color:#6E6E73}
+</style></head><body>
+<header><div><h1>Peafox</h1><div class="muted">billing@peafox.ai</div></div>
+<div class="r"><div style="font-size:18px;font-weight:700">Invoice ${esc(invoice.number)}</div><div class="muted">${esc(invoice.period)}</div><div><span class="badge">${esc(invoice.status)}</span></div></div></header>
+<div class="cols"><div><div class="muted">Billed to</div><strong>${esc(billing.company)}</strong><br>${esc(billing.address)}<br>${esc(billing.city)}, ${esc(billing.country)}<br>${esc(billing.email)}<br>Tax ID: ${esc(billing.taxId)}</div>
+<div><div class="muted">Issued</div>${esc(dateFmt(invoice.issued))}<div class="muted" style="margin-top:8px">Due</div>${esc(dateFmt(invoice.due))}</div></div>
+<table><thead><tr><th>Description</th><th class="r">Quantity</th><th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+<table style="width:auto;margin-left:auto"><tbody>
+<tr class="tot"><td class="muted">Subtotal</td><td class="r">${esc(usd(invoice.amount))}</td></tr>
+<tr class="tot"><td class="muted">Tax</td><td class="r">${esc(usd(invoice.tax))}</td></tr>
+<tr class="tot grand"><td>Total</td><td class="r">${esc(usd(total))}</td></tr></tbody></table>
+<footer>Frontend demo — generated from simulated data. This is not a tax invoice.</footer>
+</body></html>`
+  const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }))
+  const a = document.createElement("a")
+  a.href = url
+  a.download = `${invoice.number}.html`
+  a.click()
+  URL.revokeObjectURL(url)
+}

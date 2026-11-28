@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
       { source: "/latency", destination: "/logs", permanent: false },
       { source: "/costs", destination: "/usage", permanent: false },
       { source: "/transactions", destination: "/wallet", permanent: false },
-      { source: "/settings/byok", destination: "/settings", permanent: false },
+      { source: "/settings/byok", destination: "/settings?tab=byok", permanent: false },
     ]
   },
 }

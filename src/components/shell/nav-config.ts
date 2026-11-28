@@ -41,7 +41,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { title: "Overview", href: "/dashboard", icon: LayoutDashboard },
       { title: "AI Marketplace", href: "/marketplace", icon: Sparkles, tone: "gold" },
-      { title: "Usage", href: "/usage", icon: BarChart3 },
+      { title: "Usage Analytics", href: "/usage", icon: BarChart3 },
       { title: "Request Logs", href: "/logs", icon: ListTree },
       { title: "API Keys", href: "/api-keys", icon: KeyRound },
     ],
@@ -67,8 +67,8 @@ export const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: "Settings",
-    items: [{ title: "General Settings", href: "/settings", icon: Settings }],
+    label: "General",
+    items: [{ title: "Settings", href: "/settings", icon: Settings }],
   },
 ]
 
@@ -76,7 +76,7 @@ export const navGroups: NavGroup[] = [
 export const segmentLabels: Record<string, string> = {
   dashboard: "Overview",
   marketplace: "AI Marketplace",
-  usage: "Usage",
+  usage: "Usage Analytics",
   logs: "Request Logs",
   "api-keys": "API Keys",
   wallet: "Wallet",
@@ -89,7 +89,7 @@ export const segmentLabels: Record<string, string> = {
   providers: "Providers",
   organizations: "Organizations",
   "audit-logs": "Audit Logs",
-  settings: "General Settings",
+  settings: "Settings",
 }
 
 /** Every navigable app route (used by tests and the command palette). */

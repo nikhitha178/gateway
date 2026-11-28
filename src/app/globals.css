@@ -167,11 +167,12 @@
   --input: var(--separator);
   --ring: var(--navy);
 
+  /* charts stay in the navy/gold family */
   --chart-1: #172b4d;
   --chart-2: #d6a94d;
-  --chart-3: #4c7bd9;
-  --chart-4: #8aa4c8;
-  --chart-5: #b0b0b8;
+  --chart-3: #5b6f94;
+  --chart-4: #a9b4c8;
+  --chart-5: #e3cf9f;
 
   --sidebar: #fbfbfd;
   --sidebar-foreground: var(--foreground);
@@ -185,15 +186,17 @@
 
 /* ---------------- Dark ---------------- */
 .dark {
-  /* Navy is too dark to read on black; lift it for accents in dark mode */
-  --navy: #7d9bd1;
-  --navy-soft: #1a2436;
+  /* Brand navy (#172B4D) is too dark to read as text/icons on black. Instead of a lifted
+     blue, dark mode uses a light navy-tinted neutral for "navy" foregrounds, keeps the real
+     brand navy for surfaces (icon tiles, soft fills) and leans on gold for accents. */
+  --navy: #c9d3e3;
+  --navy-soft: #172b4d;
   --gold: #e0b766;
   --gold-soft: #2a2313;
 
-  /* Icons in dark mode — navy lifted so it reads on black; gold at full brand tone. */
-  --icon-navy: #9db4e0;
-  --icon-navy-bg: #1b2436;
+  /* Icons in dark mode — light navy-tinted icon on a brand-navy tile, gold accents. */
+  --icon-navy: #e3e8f0;
+  --icon-navy-bg: #172b4d;
   --icon-gold: #e0b766;
   --icon-gold-bg: #2a2313;
   --icon-muted: #8e8e93;
@@ -230,13 +233,14 @@
   --destructive: var(--danger);
   --border: var(--separator);
   --input: var(--separator);
-  --ring: #7d9bd1;
+  --ring: #e0b766;
 
-  --chart-1: #7d9bd1;
-  --chart-2: #e0b766;
-  --chart-3: #4f7fd8;
-  --chart-4: #3d5680;
-  --chart-5: #6e6e73;
+  /* charts lead with gold in dark mode, then light navy-tinted neutrals */
+  --chart-1: #e0b766;
+  --chart-2: #c9d3e3;
+  --chart-3: #8a9bb8;
+  --chart-4: #5b6f94;
+  --chart-5: #8a7346;
 
   --sidebar: #0b0b0c;
   --sidebar-foreground: var(--foreground);
@@ -245,7 +249,7 @@
   --sidebar-accent: var(--surface);
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--separator);
-  --sidebar-ring: #7d9bd1;
+  --sidebar-ring: #e0b766;
 }
 
 @layer base {

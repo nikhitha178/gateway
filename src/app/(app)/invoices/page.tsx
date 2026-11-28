@@ -17,7 +17,7 @@ import { FormField } from "@/components/shared/form-field"
 import { DataTable, Td, Th, Tr } from "@/components/shared/data-table"
 import { Pagination, usePagination } from "@/components/shared/pagination"
 import { SortHeader, useSort } from "@/components/shared/sortable"
-import { InvoiceView, type BillingDetails, type InvoiceRecord } from "@/components/billing/invoice-view"
+import { downloadInvoice, InvoiceView, type BillingDetails, type InvoiceRecord } from "@/components/billing/invoice-view"
 import { useAppState } from "@/providers/app-state"
 import { invoices as seedInvoices, NOW } from "@/lib/mock-data"
 import { downloadCsv, filterFacts, groupBy, totals } from "@/lib/analytics"
@@ -214,8 +214,14 @@ export default function InvoicesPage() {
                 )}
               </div>
               <SheetFooter className="flex-row flex-wrap justify-end gap-2">
-                <Button variant="outline" onClick={() => toast("PDF download started", { description: `Demo — ${current.number}.pdf is not generated.` })}>
-                  <Download /> Download PDF
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    downloadInvoice(current, billing)
+                    toast.success(`Downloaded ${current.number}.html`, { description: "Open it and use Print → Save as PDF for a PDF copy." })
+                  }}
+                >
+                  <Download /> Download
                 </Button>
                 {(current.status === "open" || current.status === "overdue") && (
                   <Button onClick={pay} disabled={paying}>

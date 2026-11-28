@@ -4,6 +4,7 @@ import * as React from "react"
 import { currentUser, orgs as seedOrgs, type Org } from "@/lib/mock-data"
 import {
   gatewayAudit as seedAudit,
+  byokCredentials as seedByok,
   members as seedMembers,
   providerConfigs as seedProviders,
   settledBalance,
@@ -11,6 +12,7 @@ import {
   transactions as seedTxns,
   virtualKeys as seedKeys,
   type GatewayAuditEvent,
+  type ByokCredential,
   type Member,
   type ProviderConfig,
   type Team,
@@ -74,6 +76,8 @@ interface AppState {
   providers: Collection<ProviderConfig>
   teams: Collection<Team>
   members: Collection<Member>
+  /** BYOK provider credentials (placeholders only) — Settings → BYOK */
+  byok: Collection<ByokCredential>
 
   // audit trail
   auditLog: GatewayAuditEvent[]
@@ -107,6 +111,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const providers = useCollection<ProviderConfig>(seedProviders)
   const teams = useCollection<Team>(seedTeams)
   const members = useCollection<Member>(seedMembers)
+  const byok = useCollection<ByokCredential>(seedByok)
 
   const org = orgList.find((o) => o.id === orgId) ?? orgList[0]
 
@@ -173,6 +178,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     providers,
     teams,
     members,
+    byok,
 
     auditLog,
     audit,
