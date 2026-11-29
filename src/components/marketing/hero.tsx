@@ -75,13 +75,13 @@ export function Hero() {
             <Pill>AI Model Marketplace</Pill>
 
             <h1 className="mt-5 text-[38px] leading-[1.06] font-extrabold tracking-[-0.03em] text-balance text-foreground sm:text-5xl lg:text-[54px]">
-              The future of AI
+              Your AI workspace
               <br />
-              <span className="bg-gradient-to-r from-[#172B4D] via-[#6b5b3a] to-[#D6A94D] bg-clip-text text-transparent dark:from-[#e3e8f0] dark:via-[#d9c9a3] dark:to-[#E0B766]">starts with choice.</span>
+              <span className="bg-gradient-to-r from-[#172B4D] via-[#6b5b3a] to-[#D6A94D] bg-clip-text text-transparent dark:from-[#e3e8f0] dark:via-[#d9c9a3] dark:to-[#E0B766]">starts here.</span>
             </h1>
 
             <p className="mx-auto mt-4 max-w-lg text-[17px] leading-relaxed text-foreground/80 lg:mx-0">
-              Discover and access AI models for chat, reasoning, coding, vision, and more — all through one unified marketplace.
+              Discover models, manage API keys, and track usage and spending from one place.
             </p>
 
             <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start">
