@@ -22,7 +22,8 @@ const devPoints = [
 
 export default function HomePage() {
   return (
-    <div className="home-headings flex min-h-dvh flex-col overflow-x-hidden">
+    // On desktop the homepage renders at 90% scale (same look as 90% browser zoom) for a more compact layout.
+    <div className="home-headings flex min-h-dvh flex-col overflow-x-hidden lg:[zoom:0.9]">
       <a href="#main" className="sr-only z-50 rounded-lg bg-background px-3 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Skip to content
       </a>
