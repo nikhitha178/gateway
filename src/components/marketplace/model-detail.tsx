@@ -154,8 +154,10 @@ export function ModelDetail({ modelId }: { modelId: string }) {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="min-w-0 lg:col-span-2">
+      {/* Tabs span the full width (tab heights differ, so a side column would leave gaps);
+          the supporting cards sit in an equal-height row underneath. */}
+      <div className="space-y-6">
+        <div className="min-w-0">
           <Tabs defaultValue="overview" className="gap-6">
             <TabsList aria-label="Model details">
               <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -278,28 +280,24 @@ export function ModelDetail({ modelId }: { modelId: string }) {
           </Tabs>
         </div>
 
-        <aside className="min-w-0 space-y-6">
-          <SectionCard title="Your usage" description="Month to date · demo data" icon={Activity} tone="navy">
-            <div>
-              {mtd.requests === 0 ? (
-                <p className="text-sm text-muted-foreground">No requests this month.</p>
-              ) : (
-                <dl className="grid grid-cols-3 gap-2 text-sm">
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Requests</dt>
-                    <dd className="font-semibold tabular">{compact(mtd.requests)}</dd>
+        <aside className="grid min-w-0 gap-6 lg:grid-cols-3">
+          <SectionCard fill title="Your usage" description="Month to date · demo data" icon={Activity} tone="navy">
+            {mtd.requests === 0 ? (
+              <p className="flex flex-1 items-center justify-center rounded-xl bg-surface/60 p-4 text-sm text-muted-foreground">No requests this month.</p>
+            ) : (
+              <dl className="flex flex-1 flex-col justify-between gap-2 text-sm">
+                {[
+                  { label: "Requests", value: compact(mtd.requests) },
+                  { label: "Tokens", value: compact(mtd.tokens) },
+                  { label: "Spend", value: usd(mtd.cost) },
+                ].map((row) => (
+                  <div key={row.label} className="flex items-center justify-between rounded-xl bg-surface/60 px-3.5 py-2.5">
+                    <dt className="text-muted-foreground">{row.label}</dt>
+                    <dd className="font-semibold tabular">{row.value}</dd>
                   </div>
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Tokens</dt>
-                    <dd className="font-semibold tabular">{compact(mtd.tokens)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs text-muted-foreground">Spend</dt>
-                    <dd className="font-semibold tabular">{usd(mtd.cost)}</dd>
-                  </div>
-                </dl>
-              )}
-            </div>
+                ))}
+              </dl>
+            )}
           </SectionCard>
 
           <SectionCard title="Provider" icon={Server} tone="navy">

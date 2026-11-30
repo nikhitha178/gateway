@@ -20,6 +20,7 @@ import {
 } from "recharts"
 import { useMounted } from "@/components/shared/theme-toggle"
 import { ChartSkeleton } from "@/components/shared/skeletons"
+import { cn } from "@/lib/utils"
 
 export const CHART_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"]
 
@@ -72,11 +73,12 @@ export function ChartLegend({ series }: { series: Series[] }) {
 }
 
 /** Recharts measures the DOM; render a skeleton on the server to avoid layout jumps. */
-function ChartFrame({ height, children, label }: { height: number; children: React.ReactElement; label: string }) {
+function ChartFrame({ height, children, label, fill = false }: { height: number; children: React.ReactElement; label: string; fill?: boolean }) {
   const mounted = useMounted()
   if (!mounted) return <ChartSkeleton height={height} />
   return (
-    <div role="img" aria-label={label} style={{ height }} className="w-full">
+    // fill: grow to the available height (min = height) inside a flex column, e.g. <SectionCard fill>
+    <div role="img" aria-label={label} style={fill ? { minHeight: height } : { height }} className={cn("w-full", fill && "flex-1")}>
       <ResponsiveContainer width="100%" height="100%">
         {children}
       </ResponsiveContainer>
@@ -84,10 +86,10 @@ function ChartFrame({ height, children, label }: { height: number; children: Rea
   )
 }
 
-export function AreaTrend<T extends object>({ data, xKey, series, height = 280, format = identity, yFormat, label = "Trend chart", stacked }: { data: T[]; xKey: keyof T & string; series: Series[]; height?: number; format?: Fmt; yFormat?: Fmt; label?: string; stacked?: boolean }) {
+export function AreaTrend<T extends object>({ data, xKey, series, height = 280, format = identity, yFormat, label = "Trend chart", stacked, fill }: { data: T[]; xKey: keyof T & string; series: Series[]; height?: number; format?: Fmt; yFormat?: Fmt; label?: string; stacked?: boolean; fill?: boolean }) {
   const id = React.useId().replace(/:/g, "")
   return (
-    <ChartFrame height={height} label={label}>
+    <ChartFrame height={height} label={label} fill={fill}>
       <AreaChart data={data} margin={{ top: 8, right: 4, left: -8, bottom: 0 }}>
         <defs>
           {series.map((s, i) => (

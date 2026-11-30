@@ -167,7 +167,7 @@ export function OrgDetail({ id }: { id: string }) {
               </tbody>
             </DataTable>
           </SectionCard>
-          <SectionCard title="API key summary" icon={KeyRound} tone="navy" action={<Button variant="ghost" size="sm" asChild><Link href="/api-keys">Manage keys <ArrowRight /></Link></Button>}>
+          <SectionCard fill title="API key summary" icon={KeyRound} tone="navy" action={<Button variant="ghost" size="sm" asChild><Link href="/api-keys">Manage keys <ArrowRight /></Link></Button>}>
             <div className="mb-4 grid grid-cols-3 gap-3 text-center">
               {[
                 { label: "Active", value: keyCounts.active, tone: "text-success" },
@@ -180,14 +180,20 @@ export function OrgDetail({ id }: { id: string }) {
                 </div>
               ))}
             </div>
-            <ul className="divide-y text-sm">
-              {orgKeys.filter((k) => keyStatus(k) === "active").map((k) => (
-                <li key={k.id} className="flex items-center gap-3 py-2">
-                  <IconTile icon={KeyRound} tone="navy" size="xs" />
-                  <span className="min-w-0 flex-1 truncate font-medium">{k.name}</span>
-                  <span className="text-xs text-muted-foreground">{relative(k.lastUsed)}</span>
-                </li>
-              ))}
+            <ul className="flex flex-1 flex-col justify-between divide-y text-sm">
+              {orgKeys.map((k) => {
+                const st = keyStatus(k)
+                return (
+                  <li key={k.id} className="flex items-center gap-3 py-2.5">
+                    <IconTile icon={KeyRound} tone={st === "active" ? "navy" : "neutral"} size="xs" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{k.name}</span>
+                      <span className="block text-xs text-muted-foreground">{k.lastUsed ? `Used ${relative(k.lastUsed)}` : "Never used"}</span>
+                    </span>
+                    <StatusBadge status={st} />
+                  </li>
+                )
+              })}
             </ul>
           </SectionCard>
         </div>

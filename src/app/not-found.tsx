@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 
 export default function NotFound() {
   return (
-    <main className="grid min-h-dvh place-items-center bg-background px-4">
+    <main className="grid app-zoom min-h-screen-app place-items-center bg-background px-4">
       <div className="max-w-md space-y-6 text-center">
         <LogoMark className="mx-auto size-12" />
         <div className="space-y-2">

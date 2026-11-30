@@ -142,15 +142,15 @@ export function ShareBar({ value, color = "var(--chart-1)", label }: { value: nu
 }
 
 /** Stacked distribution bar with legend. */
-export function DistributionBar({ items, total, format }: { items: { key: string; label: string; value: number; tone: string }[]; total: number; format: (n: number) => string }) {
+export function DistributionBar({ items, total, format, fill = false }: { items: { key: string; label: string; value: number; tone: string }[]; total: number; format: (n: number) => string; fill?: boolean }) {
   return (
-    <div className="space-y-4">
+    <div className={cn("space-y-4", fill && "flex flex-1 flex-col")}>
       <div className="flex h-3 w-full overflow-hidden rounded-full bg-surface" role="img" aria-label={items.map((i) => `${i.label} ${format(i.value)}`).join(", ")}>
         {items.map((i) => (
           <div key={i.key} style={{ width: `${total ? (i.value / total) * 100 : 0}%`, background: i.tone }} className="h-full min-w-0 first:rounded-l-full last:rounded-r-full" />
         ))}
       </div>
-      <ul className="grid gap-2 sm:grid-cols-2">
+      <ul className={fill ? "flex flex-1 flex-col justify-between gap-2" : "grid gap-2 sm:grid-cols-2"}>
         {items.map((i) => (
           <li key={i.key} className="flex items-center justify-between gap-3 rounded-xl bg-surface/60 px-3 py-2 text-sm">
             <span className="flex min-w-0 items-center gap-2">

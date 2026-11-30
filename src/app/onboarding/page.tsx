@@ -59,7 +59,7 @@ export default function OnboardingPage() {
     setData((d) => ({ ...d, selectedModels: d.selectedModels.includes(id) ? d.selectedModels.filter((x) => x !== id) : [...d.selectedModels, id] }))
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <div className="flex app-zoom min-h-screen-app flex-col bg-background">
       <header className="glass sticky top-0 z-30 border-b">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
           <Logo href="/" />

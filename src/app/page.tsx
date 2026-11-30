@@ -22,8 +22,7 @@ const devPoints = [
 
 export default function HomePage() {
   return (
-    // On desktop the homepage renders at 90% scale (same look as 90% browser zoom) for a more compact layout.
-    <div className="home-headings flex min-h-dvh flex-col overflow-x-hidden lg:[zoom:0.9]">
+    <div className="home-headings flex app-zoom min-h-screen-app flex-col overflow-x-hidden">
       <a href="#main" className="sr-only z-50 rounded-lg bg-background px-3 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Skip to content
       </a>
@@ -85,16 +84,24 @@ export default function HomePage() {
             </ol>
           </div>
 
-          <div className="mt-14 rounded-[32px] bg-[#172B4D] px-6 py-14 text-center text-white sm:px-12 dark:border dark:bg-surface dark:text-foreground">
-            <h2 className="mx-auto max-w-2xl text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-5xl">Start building with Peafox.</h2>
-            <p className="mx-auto mt-4 max-w-lg text-lg text-white/70 text-balance dark:text-muted-foreground">Create a workspace and explore the demo — no sign-in required.</p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button asChild size="lg" className="h-12 rounded-full bg-[#D6A94D] px-7 text-[15px] text-[#1D1D1F] hover:bg-[#D6A94D]/90 dark:bg-[#D6A94D] dark:text-[#1D1D1F] [&_svg]:!text-[#1D1D1F]">
+          <div className="feature-card mt-14 rounded-[32px] px-6 py-14 text-center sm:px-12">
+            {/* faint rings echo the hero backdrop */}
+            <svg aria-hidden viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full text-foreground">
+              {[110, 170, 235, 305].map((rad, i) => (
+                <circle key={rad} cx="400" cy="200" r={rad} fill="none" stroke="currentColor" strokeOpacity={0.07 - i * 0.012} />
+              ))}
+            </svg>
+            <h2 className="relative mx-auto max-w-2xl text-3xl font-semibold tracking-[-0.03em] text-balance text-[#172B4D] sm:text-5xl dark:text-foreground">
+              Start building with <span className="bg-gradient-to-r from-[#172B4D] via-[#6b5b3a] to-[#D6A94D] bg-clip-text text-transparent dark:from-[#e3e8f0] dark:via-[#d9c9a3] dark:to-[#E0B766]">Peafox.</span>
+            </h2>
+            <p className="relative mx-auto mt-4 max-w-lg text-lg text-muted-foreground text-balance">Create a workspace and explore the demo — no sign-in required.</p>
+            <div className="relative mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Button asChild size="lg" className="h-12 rounded-full bg-gradient-to-r from-[#172B4D] via-[#3d4a5c] to-[#C99A3E] px-7 text-[15px] font-semibold text-white shadow-soft hover:opacity-95 dark:text-white [&_svg]:!text-white">
                 <Link href="/sign-up">
                   Get started <ArrowRight />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="ghost" className="h-12 rounded-full px-7 text-[15px] text-white hover:bg-white/10 hover:text-white dark:text-foreground dark:hover:bg-elevated [&_svg]:!text-[#D6A94D]">
+              <Button asChild size="lg" variant="outline" className="h-12 rounded-full bg-card/70 px-7 text-[15px] [&_svg]:!text-icon-gold">
                 <Link href="/dashboard">
                   <LayoutDashboard /> Open the demo dashboard
                 </Link>

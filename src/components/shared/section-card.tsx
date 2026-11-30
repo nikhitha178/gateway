@@ -9,6 +9,7 @@ export function SectionCard({
   action,
   icon,
   tone = "navy",
+  fill = false,
   children,
   className,
   bodyClassName,
@@ -18,12 +19,14 @@ export function SectionCard({
   action?: React.ReactNode
   icon?: LucideIcon
   tone?: IconTone
+  /** Stretch the body to the card height (use when the card sits in a row with a taller neighbour). */
+  fill?: boolean
   children: React.ReactNode
   className?: string
   bodyClassName?: string
 }) {
   return (
-    <section className={cn("min-w-0 rounded-2xl border bg-card text-card-foreground shadow-soft", className)}>
+    <section className={cn("min-w-0 rounded-2xl border bg-card text-card-foreground shadow-soft", fill && "flex flex-col", className)}>
       {(title || action) && (
         <header className="flex flex-wrap items-start justify-between gap-3 px-6 pt-5">
           <div className="flex min-w-0 items-start gap-3">
@@ -36,7 +39,7 @@ export function SectionCard({
           {action}
         </header>
       )}
-      <div className={cn("p-6", (title || action) && "pt-4", bodyClassName)}>{children}</div>
+      <div className={cn("p-6", (title || action) && "pt-4", fill && "flex flex-1 flex-col", bodyClassName)}>{children}</div>
     </section>
   )
 }

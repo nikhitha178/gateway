@@ -11,12 +11,13 @@ import { PageHeader } from "@/components/shared/page-header"
 import { SectionCard } from "@/components/shared/section-card"
 import { StatCard } from "@/components/shared/stat-card"
 import { EmptyState } from "@/components/shared/empty-state"
-import { IconTile, ICON_STROKE } from "@/components/shared/icon-tile"
+import { IconTile } from "@/components/shared/icon-tile"
 import { AreaTrend } from "@/components/charts/charts"
 import { TopUpDialog, type PaymentMethodOption } from "@/components/billing/top-up-dialog"
 import { PaymentMethods, type Card } from "@/components/billing/payment-methods"
 import { ledgerSummary } from "@/components/billing/ledger"
 import { TransactionHistory } from "@/components/billing/transaction-history"
+import { BalanceTrend } from "@/components/billing/balance-trend"
 import { useAppState } from "@/providers/app-state"
 import { paymentMethods } from "@/lib/mock-data"
 import { dailySeries, filterFacts, totals } from "@/lib/analytics"
@@ -93,20 +94,17 @@ export default function WalletPage() {
 
       <div className="grid gap-6 lg:grid-cols-5">
         {/* Balance hero */}
-        <section aria-label="Current balance" className="relative min-w-0 overflow-hidden rounded-3xl bg-[#172B4D] p-6 text-white shadow-lift sm:p-7 lg:col-span-3 dark:border dark:bg-surface dark:text-foreground">
-          <div className="pointer-events-none absolute -top-24 -right-20 size-72 rounded-full bg-[#D6A94D]/20 blur-3xl" aria-hidden />
+        <section aria-label="Current balance" className="feature-card flex min-w-0 flex-col rounded-3xl p-6 sm:p-7 lg:col-span-3">
           <div className="relative flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2.5 text-sm font-medium text-white/75 dark:text-muted-foreground">
-              <span className="grid size-8 place-items-center rounded-lg bg-white/10 ring-1 ring-[#D6A94D]/30 dark:bg-icon-gold-bg">
-                <Wallet className="size-4 text-[#D6A94D]" strokeWidth={ICON_STROKE} aria-hidden />
-              </span>
+            <span className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
+              <IconTile icon={Wallet} tone="gold" />
               Settled balance
             </span>
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium text-white/80 dark:bg-elevated dark:text-muted-foreground">Prepaid · USD · demo</span>
+            <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-medium text-[#8a6418] ring-1 ring-gold/30 dark:text-gold">Prepaid · USD · demo</span>
           </div>
-          <p className={cn("relative mt-5 text-[44px] leading-none font-semibold tracking-[-0.03em] tabular sm:text-5xl", tone === "danger" && "text-[#ff8a8e] dark:text-danger")}>{usd(balance)}</p>
+          <p className={cn("relative mt-5 text-[44px] leading-none font-semibold tracking-[-0.03em] text-[#172B4D] tabular sm:text-5xl dark:text-foreground", tone === "danger" && "text-danger dark:text-danger")}>{usd(balance)}</p>
           {tone !== "ok" && (
-            <p className="relative mt-3 flex items-center gap-1.5 text-sm text-[#f3c56d] dark:text-warning">
+            <p className="relative mt-3 flex items-center gap-1.5 text-sm text-warning">
               <AlertTriangle className="size-4" />
               {tone === "danger" ? "Balance is negative — requests may be paused." : "Balance is low. Top up to avoid interruptions."}
             </p>
@@ -114,31 +112,33 @@ export default function WalletPage() {
 
           {isDemoOrg && (
             <dl className="relative mt-6 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl bg-white/[0.07] p-3 ring-1 ring-white/10 dark:bg-elevated/60 dark:ring-border">
-                <dt className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-white/60 uppercase dark:text-muted-foreground">
+              <div className="feature-tile p-3">
+                <dt className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
                   <Clock className="size-3.5" aria-hidden /> Unsettled today
                 </dt>
                 <dd className="mt-1 text-lg font-semibold tabular">−{usd(unsettledToday)}</dd>
-                <dd className="text-[11px] text-white/55 dark:text-muted-foreground">Settles 23:30 UTC</dd>
+                <dd className="text-[11px] text-muted-foreground">Settles 23:30 UTC</dd>
               </div>
-              <div className="rounded-2xl bg-white/[0.07] p-3 ring-1 ring-white/10 dark:bg-elevated/60 dark:ring-border">
-                <dt className="text-[11px] font-medium tracking-wide text-white/60 uppercase dark:text-muted-foreground">After tonight</dt>
+              <div className="feature-tile p-3">
+                <dt className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">After tonight</dt>
                 <dd className="mt-1 text-lg font-semibold tabular">{usd(projected)}</dd>
-                <dd className="text-[11px] text-white/55 dark:text-muted-foreground">Projected balance</dd>
+                <dd className="text-[11px] text-muted-foreground">Projected balance</dd>
               </div>
-              <div className="rounded-2xl bg-white/[0.07] p-3 ring-1 ring-white/10 dark:bg-elevated/60 dark:ring-border">
-                <dt className="text-[11px] font-medium tracking-wide text-white/60 uppercase dark:text-muted-foreground">Runway</dt>
+              <div className="feature-tile p-3">
+                <dt className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Runway</dt>
                 <dd className="mt-1 text-lg font-semibold tabular">{projected > 0 ? `${runway} days` : "—"}</dd>
-                <dd className="text-[11px] text-white/55 dark:text-muted-foreground">At {usd(last7Burn)}/day (7-day avg)</dd>
+                <dd className="text-[11px] text-muted-foreground">At {usd(last7Burn)}/day (7-day avg)</dd>
               </div>
             </dl>
           )}
 
-          <div className="relative mt-6 flex flex-wrap gap-2">
-            <Button onClick={() => setTopUpOpen(true)} className="rounded-xl bg-[#D6A94D] text-[#1D1D1F] hover:bg-[#D6A94D]/90">
+          {isDemoOrg && <BalanceTrend transactions={transactions} />}
+
+          <div className="relative mt-auto flex flex-wrap gap-2 pt-6">
+            <Button onClick={() => setTopUpOpen(true)} className="rounded-xl bg-[#172B4D] text-white hover:bg-[#1f3a66] dark:bg-[#D6A94D] dark:text-[#1D1D1F] dark:hover:bg-[#D6A94D]/90 [&_svg]:!text-[#D6A94D] dark:[&_svg]:!text-[#1D1D1F]">
               <Plus /> Top up
             </Button>
-            <Button variant="ghost" className="rounded-xl text-white hover:bg-white/10 hover:text-white dark:text-foreground dark:hover:bg-elevated" onClick={() => document.getElementById("auto-recharge")?.scrollIntoView({ behavior: "smooth" })}>
+            <Button variant="outline" className="rounded-xl bg-card/70" onClick={() => document.getElementById("auto-recharge")?.scrollIntoView({ behavior: "smooth" })}>
               <RefreshCcw /> Auto-recharge
             </Button>
           </div>
@@ -194,41 +194,42 @@ export default function WalletPage() {
         </div>
       )}
 
+      {/* chart beside payment methods; the chart grows to match the card next to it */}
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="min-w-0 space-y-6 lg:col-span-2">
-          <SectionCard title="Daily spend" icon={TrendingUp} tone="navy" description="Metered usage cost per day · last 30 days (today so far)">
-            <AreaTrend data={spendSeries} xKey="date" series={[{ key: "cost", label: "Cost" }]} format={(v) => usd(v, 0)} label="Daily spend over the last 30 days" />
-          </SectionCard>
+        <SectionCard fill className="lg:col-span-2" title="Daily spend" icon={TrendingUp} tone="navy" description="Metered usage cost per day · last 30 days (today so far)">
+          <AreaTrend fill height={220} data={spendSeries} xKey="date" series={[{ key: "cost", label: "Cost" }]} format={(v) => usd(v, 0)} label="Daily spend over the last 30 days" />
+        </SectionCard>
+        <PaymentMethods cards={cards} setCards={setCards} />
+      </div>
 
-        </div>
-
-        <div className="min-w-0 space-y-6">
-          <PaymentMethods cards={cards} setCards={setCards} />
-
+      {/* wallet settings: equal-height row */}
+      <div className="grid gap-6 md:grid-cols-2">
           <SectionCard
+            fill
             title={<span id="auto-recharge" className="scroll-mt-24">Auto-recharge</span>}
             icon={RefreshCcw}
             description="Top up automatically when your balance runs low (simulated)."
             action={<Switch checked={auto.enabled} onCheckedChange={(v) => setAuto((a) => ({ ...a, enabled: v }))} aria-label="Enable auto-recharge" />}
           >
-            <form onSubmit={saveAuto} className="space-y-4" noValidate>
+            <form onSubmit={saveAuto} className="flex flex-1 flex-col gap-4" noValidate>
               <div className="grid grid-cols-2 gap-3">
                 <MoneyInput id="auto-threshold" label="When below" value={auto.threshold} onChange={(v) => setAuto((a) => ({ ...a, threshold: v }))} error={autoErr.threshold} disabled={!auto.enabled} />
                 <MoneyInput id="auto-amount" label="Add" value={auto.amount} onChange={(v) => setAuto((a) => ({ ...a, amount: v }))} error={autoErr.amount} disabled={!auto.enabled} />
               </div>
-              <Button type="submit" size="sm" variant="outline" className="w-full">
+              <Button type="submit" size="sm" variant="outline" className="mt-auto w-full">
                 Save auto-recharge
               </Button>
             </form>
           </SectionCard>
 
           <SectionCard
+            fill
             title="Low-balance alerts"
             icon={BellRing}
             description="Email owners and billing admins."
             action={<Switch checked={alerts.enabled} onCheckedChange={(v) => setAlerts((a) => ({ ...a, enabled: v }))} aria-label="Enable low-balance alerts" />}
           >
-            <form onSubmit={saveAlerts} className="space-y-4" noValidate>
+            <form onSubmit={saveAlerts} className="flex flex-1 flex-col gap-4" noValidate>
               <MoneyInput
                 id="alert-threshold"
                 label="Alert when balance is below"
@@ -240,17 +241,16 @@ export default function WalletPage() {
                 error={alertErr}
                 disabled={!alerts.enabled}
               />
-              <Button type="submit" size="sm" variant="outline" className="w-full">
+              <Button type="submit" size="sm" variant="outline" className="mt-auto w-full">
                 <BellRing /> Save alerts
               </Button>
             </form>
           </SectionCard>
 
-          <div className="flex items-start gap-3 rounded-2xl border border-dashed p-4 text-[13px] text-muted-foreground">
+          <div className="flex items-center gap-3 rounded-2xl border border-dashed px-4 py-3 text-[13px] text-muted-foreground md:col-span-2">
             <IconTile icon={CalendarClock} tone="gold" />
             <p>Nothing here moves real money. Top-ups, auto-recharge and payment methods are simulated for this demo.</p>
           </div>
-        </div>
       </div>
 
       {isDemoOrg && <TransactionHistory />}

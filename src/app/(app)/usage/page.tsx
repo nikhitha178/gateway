@@ -73,6 +73,7 @@ export default function UsagePage() {
 
           <div className="grid gap-6 xl:grid-cols-3">
             <SectionCard
+              fill
               className="xl:col-span-2"
               icon={Activity}
               title={`${metricMeta[metric].label} over time`}
@@ -90,13 +91,13 @@ export default function UsagePage() {
               {singleDay && <p className="mb-3 text-xs text-muted-foreground">Today is a partial day (to 10:00 UTC) — choose a longer range to see a trend.</p>}
               {metric === "tokens" ? (
                 <>
-                  <AreaTrend data={series} xKey="date" stacked series={[{ key: "tokensIn", label: "Input tokens" }, { key: "tokensOut", label: "Output tokens", color: "var(--chart-2)" }]} format={compact} label="Tokens over time" />
+                  <AreaTrend fill data={series} xKey="date" stacked series={[{ key: "tokensIn", label: "Input tokens" }, { key: "tokensOut", label: "Output tokens", color: "var(--chart-2)" }]} format={compact} label="Tokens over time" />
                   <div className="mt-3">
                     <ChartLegend series={[{ key: "in", label: `Input ${compact(t.tokensIn)}` }, { key: "out", label: `Output ${compact(t.tokensOut)}`, color: "var(--chart-2)" }]} />
                   </div>
                 </>
               ) : (
-                <AreaTrend data={series} xKey="date" series={[{ key: metric, label: metricMeta[metric].label, color: metric === "cost" ? "var(--chart-2)" : undefined }]} format={metricMeta[metric].format} label={`${metricMeta[metric].label} over time`} />
+                <AreaTrend fill data={series} xKey="date" series={[{ key: metric, label: metricMeta[metric].label, color: metric === "cost" ? "var(--chart-2)" : undefined }]} format={metricMeta[metric].format} label={`${metricMeta[metric].label} over time`} />
               )}
             </SectionCard>
 
@@ -119,8 +120,8 @@ export default function UsagePage() {
             <SectionCard icon={Boxes} tone="gold" title="Spend by model" description={`${rangeLabel} · top ${Math.min(8, byModel.length)}`}>
               <BarCompare data={byModel.slice(0, 8).map((m) => ({ name: m.name, cost: m.cost }))} xKey="name" horizontal series={[{ key: "cost", label: "Spend", color: "var(--chart-2)" }]} format={(v) => usd(v, 0)} height={Math.max(180, Math.min(8, byModel.length) * 38)} label="Spend by model" />
             </SectionCard>
-            <SectionCard icon={Server} title="Request status distribution" description={`${rangeLabel} · error codes are an estimated split`}>
-              <DistributionBar items={status} total={t.requests} format={num} />
+            <SectionCard fill icon={Server} title="Request status distribution" description={`${rangeLabel} · error codes are an estimated split`}>
+              <DistributionBar fill items={status} total={t.requests} format={num} />
             </SectionCard>
           </div>
 

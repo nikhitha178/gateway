@@ -58,7 +58,7 @@ function NavLink({ item, active, showTooltip, onNavigate }: { item: NavItem; act
       aria-current={active ? "page" : undefined}
       aria-label={showTooltip ? item.title : undefined}
       className={cn(
-        "group/nav relative flex h-9 items-center gap-3 rounded-[10px] px-2.5 text-sm font-medium text-muted-foreground outline-none transition-colors",
+        "group/nav relative flex h-9 items-center gap-3 rounded-[10px] px-2.5 text-sm font-medium text-muted-foreground outline-none transition-colors collapsed:h-8",
         "hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
         "collapsed:mx-auto collapsed:w-10 collapsed:justify-center collapsed:px-0",
         active && "bg-elevated text-foreground shadow-soft ring-1 ring-border dark:bg-surface",
@@ -107,7 +107,7 @@ export function SidebarNav({ onNavigate, collapsed = false }: { onNavigate?: () 
   const activeHref = matches.sort((a, b) => b.length - a.length)[0]
   const isActive = (href: string) => (href === "/" ? pathname === "/" : href === activeHref)
   return (
-    <nav aria-label="Main" className="space-y-4">
+    <nav aria-label="Main" className="space-y-4 collapsed:space-y-2">
       <div className="space-y-0.5" role="group" aria-label="Home">
         <p className="px-2.5 pb-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase collapsed:sr-only">Home</p>
         <NavLink item={homeItem} active={isActive("/")} showTooltip={collapsed} onNavigate={onNavigate} />
@@ -117,7 +117,7 @@ export function SidebarNav({ onNavigate, collapsed = false }: { onNavigate?: () 
         .map((group) => (
           <div key={group.label} className="space-y-0.5" role="group" aria-label={group.label}>
             <p className="px-2.5 pb-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase collapsed:sr-only">{group.label}</p>
-            <div aria-hidden className="mx-auto mb-2 hidden h-px w-6 bg-border collapsed:block" />
+            <div aria-hidden className="mx-auto mb-1.5 hidden h-px w-6 bg-border collapsed:block" />
             {group.items.map((item) => (
               <NavLink key={item.href} item={item} active={isActive(item.href)} showTooltip={collapsed} onNavigate={onNavigate} />
             ))}
@@ -151,12 +151,13 @@ export function SidebarContent({ onNavigate, onClose, collapsed = false, onToggl
   )
 
   return (
-    <div className="flex h-full flex-col gap-5 px-3 py-4">
-      <div className="flex h-9 items-center justify-between gap-2 pl-1.5 collapsed:justify-center collapsed:pl-0">
+    <div className="flex h-full flex-col gap-5 px-3 py-4 collapsed:gap-3 collapsed:py-3">
+      <div className="flex min-h-9 items-center justify-between gap-2 pl-1.5 collapsed:flex-col collapsed:justify-center collapsed:gap-2 collapsed:pl-0">
         <Logo href="/" className="collapsed:hidden" />
         <Link href="/" aria-label="Peafox home" className="hidden rounded-lg collapsed:block">
           <LogoMark />
         </Link>
+        {onToggle && <SidebarToggle collapsed={collapsed} onToggle={onToggle} />}
         {onClose && (
           <button type="button" onClick={onClose} aria-label="Close navigation" className="grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-sidebar-accent hover:text-foreground">
             <X className="size-[18px]" />
@@ -188,9 +189,6 @@ export function SidebarContent({ onNavigate, onClose, collapsed = false, onToggl
         >
           <LifeBuoy className="size-4 text-icon-navy/75" strokeWidth={ICON_STROKE} /> Getting started
         </Link>
-        {onToggle && (
-          <SidebarToggle collapsed={collapsed} onToggle={onToggle} />
-        )}
       </div>
     </div>
   )
@@ -198,27 +196,24 @@ export function SidebarContent({ onNavigate, onClose, collapsed = false, onToggl
 
 function SidebarToggle({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const Icon = collapsed ? PanelLeftOpen : PanelLeftClose
-  const btn = (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-controls="desktop-sidebar"
-      aria-expanded={!collapsed}
-      aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-      className="flex h-9 w-full items-center gap-3 rounded-[10px] px-2.5 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground collapsed:mx-auto collapsed:w-10 collapsed:justify-center collapsed:px-0"
-    >
-      <Icon className="size-4 text-icon-navy" strokeWidth={ICON_STROKE} aria-hidden />
-      <span className="flex-1 text-left collapsed:sr-only">Collapse</span>
-      <kbd className="rounded border bg-background px-1 font-mono text-[10px] collapsed:hidden">Ctrl B</kbd>
-    </button>
-  )
-  return collapsed ? (
+  return (
     <Tooltip>
-      <TooltipTrigger asChild>{btn}</TooltipTrigger>
-      <TooltipContent side="right" sideOffset={10}>Expand sidebar · Ctrl B</TooltipContent>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-controls="desktop-sidebar"
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
+        >
+          <Icon className="size-[18px] text-icon-navy" strokeWidth={ICON_STROKE} aria-hidden />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="right" sideOffset={10}>
+        {collapsed ? "Expand sidebar" : "Collapse sidebar"} · Ctrl B
+      </TooltipContent>
     </Tooltip>
-  ) : (
-    btn
   )
 }
 
@@ -242,7 +237,7 @@ export function Sidebar() {
       id="desktop-sidebar"
       data-desktop-sidebar
       aria-label="Sidebar"
-      className="sticky top-0 hidden h-dvh w-64 shrink-0 border-r bg-sidebar transition-[width] duration-200 ease-out motion-reduce:transition-none lg:block collapsed:w-[76px]"
+      className="h-screen-app sticky top-0 hidden w-64 shrink-0 border-r bg-sidebar transition-[width] duration-200 ease-out motion-reduce:transition-none lg:block collapsed:w-[76px]"
     >
       <SidebarContent collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
     </aside>

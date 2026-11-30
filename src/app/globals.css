@@ -293,6 +293,66 @@
   fill: var(--icon-duo-fill);
 }
 
+/* ------------------------------------------------------------------
+   90% scale on desktop/laptop (lg+), matching 90% browser zoom.
+   Applied to each page root via .app-zoom — NOT to <html> — so the
+   positioning of dropdowns/tooltips/popovers (which render in a portal
+   outside the page root) stays exact. Their content is zoomed separately
+   so it matches the page size. CSS zoom does not rescale viewport units,
+   so full-height layouts use .h-screen-app / .min-h-screen-app.
+------------------------------------------------------------------- */
+:root {
+  --app-zoom: 1;
+}
+@media (min-width: 1024px) {
+  :root {
+    --app-zoom: 0.9;
+  }
+  .app-zoom,
+  [data-radix-popper-content-wrapper] > * {
+    zoom: var(--app-zoom);
+  }
+}
+.h-screen-app {
+  height: calc(100dvh / var(--app-zoom));
+}
+.min-h-screen-app {
+  min-height: calc(100dvh / var(--app-zoom));
+}
+
+/* ------------------------------------------------------------------
+   Feature card — the one "highlight" surface used across the app
+   (wallet balance, pay-as-you-go, closing CTA, sign-in panel).
+   Light, with a soft gold-to-white wash and a fine gold border, so it
+   blends with the frosted homepage/dashboard instead of a solid navy block.
+------------------------------------------------------------------- */
+.feature-card {
+  position: relative;
+  overflow: hidden;
+  color: var(--foreground);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(214 169 77 / 0.16) 0%, transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, rgb(23 43 77 / 0.06) 0%, transparent 60%),
+    var(--card);
+  border: 1px solid rgb(214 169 77 / 0.35);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px rgb(23 43 77 / 0.08);
+}
+.dark .feature-card {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(224 183 102 / 0.14) 0%, transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, rgb(23 43 77 / 0.55) 0%, transparent 65%),
+    var(--card);
+  border-color: rgb(224 183 102 / 0.25);
+  box-shadow: none;
+}
+/* inner tiles inside a feature card */
+.feature-tile {
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(6px);
+}
+
 /* Homepage headings use the display face. */
 .home-headings :is(h1, h2, h3) {
   font-family: var(--font-display-face), var(--font-inter), system-ui, sans-serif;

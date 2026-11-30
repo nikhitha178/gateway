@@ -1,80 +1,72 @@
 import Link from "next/link"
-import { Check, KeyRound, Route, Wallet } from "lucide-react"
+import { BarChart3, KeyRound, Sparkles } from "lucide-react"
 import { Logo } from "@/components/brand/logo"
-import { ThemeToggle } from "@/components/shared/theme-toggle"
-import { ProviderAvatar } from "@/components/shared/provider-avatar"
-import { providers } from "@/lib/mock-data"
+import { ThemeSegmented, ThemeToggle } from "@/components/shared/theme-toggle"
+import { IconTile } from "@/components/shared/icon-tile"
+import { HeroCards } from "@/components/marketing/hero-cards"
+import { HeroDots, HeroRings } from "@/components/marketing/hero"
 
 const points = [
-  { icon: Route, text: "Route across 7 providers with automatic fallbacks" },
-  { icon: KeyRound, text: "Scoped API keys with per-key spend limits" },
-  { icon: Wallet, text: "Prepaid wallet with real-time cost tracking" },
+  { icon: Sparkles, tone: "gold" as const, text: "Discover and compare models from every major provider" },
+  { icon: KeyRound, tone: "navy" as const, text: "Call any model with one API key" },
+  { icon: BarChart3, tone: "navy" as const, text: "Track usage, spend and wallet billing in one place" },
 ]
 
+/**
+ * Sign in / sign up / organization setup. Same visual language as the homepage:
+ * light surfaces, dot texture, soft concentric rings and frosted model cards.
+ */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1fr_1.05fr]">
-      <div className="flex flex-col px-4 py-6 sm:px-8">
+    <div className="home-headings relative grid app-zoom min-h-screen-app overflow-x-clip lg:grid-cols-[1fr_1.05fr]">
+      <HeroDots />
+
+      <div className="relative flex flex-col px-4 py-6 sm:px-8">
         <div className="flex items-center justify-between">
           <Logo />
-          <ThemeToggle />
+          <span className="hidden sm:inline-flex">
+            <ThemeSegmented iconOnly className="ring-1 ring-border" />
+          </span>
+          <span className="sm:hidden">
+            <ThemeToggle />
+          </span>
         </div>
         <main id="main" className="flex flex-1 items-center justify-center py-12">
           <div className="w-full max-w-sm animate-fade-up">{children}</div>
         </main>
         <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground sm:justify-between">
-          <span>© 2026 Peafox</span>
-          <span className="flex gap-4">
-            <Link href="/" className="hover:text-foreground">Home</Link>
-            <span>Privacy</span>
-            <span>Terms</span>
-          </span>
+          <span>© 2026 Peafox · Frontend demo</span>
+          <Link href="/" className="hover:text-foreground">
+            Back to home
+          </Link>
         </footer>
       </div>
 
-      <aside className="relative hidden overflow-hidden bg-[#172B4D] p-12 text-white lg:flex lg:flex-col lg:justify-between dark:border-l dark:bg-surface dark:text-foreground">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.12]"
-          style={{ backgroundImage: "radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)", backgroundSize: "24px 24px" }}
-          aria-hidden
-        />
-        <div className="pointer-events-none absolute -top-32 -right-32 size-[420px] rounded-full bg-[#D6A94D]/20 blur-3xl" aria-hidden />
-
-        <div className="relative">
-          <p className="text-sm font-medium text-[#D6A94D]">The AI control plane</p>
-          <h2 className="mt-4 max-w-md text-4xl leading-tight font-semibold tracking-[-0.03em] text-balance">One platform. Every AI possibility.</h2>
-          <ul className="mt-10 space-y-4">
+      <aside className="relative hidden flex-col justify-center gap-10 overflow-hidden border-l bg-surface/40 px-12 py-12 lg:flex">
+        <div className="relative max-w-lg">
+          <span className="inline-flex items-center gap-2 rounded-full bg-gold-soft px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-[#8a6418] uppercase ring-1 ring-gold/30 dark:text-gold">
+            <Sparkles className="size-3.5 text-gold" strokeWidth={1.75} aria-hidden /> AI Model Marketplace
+          </span>
+          <h2 className="mt-5 text-4xl leading-[1.08] font-extrabold tracking-[-0.03em] text-balance">
+            Your AI workspace{" "}
+            <span className="bg-gradient-to-r from-[#172B4D] via-[#6b5b3a] to-[#D6A94D] bg-clip-text text-transparent dark:from-[#e3e8f0] dark:via-[#d9c9a3] dark:to-[#E0B766]">starts here.</span>
+          </h2>
+          <ul className="mt-6 space-y-3">
             {points.map((p) => (
-              <li key={p.text} className="flex items-center gap-3 text-[15px] text-white/80 dark:text-muted-foreground">
-                <span className="grid size-9 place-items-center rounded-xl bg-white/10 dark:bg-elevated">
-                  <p.icon className="size-4" aria-hidden />
-                </span>
+              <li key={p.text} className="flex items-center gap-3 text-[15px] text-foreground/80">
+                <IconTile icon={p.icon} tone={p.tone} />
                 {p.text}
               </li>
             ))}
           </ul>
         </div>
 
-        {/* mini preview */}
-        <div className="relative max-w-md rounded-3xl border border-white/10 bg-white/[0.06] p-5 backdrop-blur dark:border-border dark:bg-elevated">
-          <div className="flex items-center justify-between text-xs text-white/60 dark:text-muted-foreground">
-            <span>Provider health</span>
-            <span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-[#3ccf7a]" /> Live</span>
+        {/* same fanned, frosted model cards as the homepage hero */}
+        <div className="relative isolate">
+          <HeroRings />
+          <div className="relative px-2 py-4">
+            <HeroCards />
           </div>
-          <ul className="mt-4 space-y-2.5">
-            {providers.slice(0, 4).map((p) => (
-              <li key={p.id} className="flex items-center gap-3">
-                <ProviderAvatar providerId={p.id} size="sm" />
-                <span className="flex-1 text-sm font-medium">{p.name}</span>
-                <span className="text-xs text-white/60 tabular dark:text-muted-foreground">{p.uptime}%</span>
-                <Check className="size-3.5 text-[#3ccf7a]" aria-hidden />
-              </li>
-            ))}
-          </ul>
-          <blockquote className="mt-5 border-t border-white/10 pt-4 text-sm text-white/80 dark:border-border dark:text-muted-foreground">
-            “Peafox gave us one bill, one key and one dashboard for every model we use.”
-            <footer className="mt-2 text-xs text-white/50 dark:text-muted-foreground">— Platform lead, Northwind Labs</footer>
-          </blockquote>
         </div>
       </aside>
     </div>

@@ -188,13 +188,13 @@ export function PricingHighlights() {
         </div>
       </div>
       <div className="flex flex-col gap-4">
-        <article className="flex flex-1 flex-col gap-4 rounded-3xl bg-[#172B4D] p-7 text-white shadow-lift dark:border dark:bg-surface dark:text-foreground">
-          <IconTile icon={Wallet} tone="solid" size="md" className="bg-white/10 dark:bg-icon-gold-bg" />
+        <article className="feature-card flex flex-1 flex-col gap-4 rounded-3xl p-7">
+          <IconTile icon={Wallet} tone="gold" size="md" />
           <div>
-            <h3 className="text-xl font-semibold tracking-tight">Pay as you go</h3>
-            <p className="mt-2 text-sm leading-relaxed text-white/70 dark:text-muted-foreground">Top up your prepaid wallet and pay only for the tokens you use. Every top-up, credit and charge appears in your transaction history and monthly invoices.</p>
+            <h3 className="text-xl font-semibold tracking-tight text-[#172B4D] dark:text-foreground">Pay as you go</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Top up your prepaid wallet and pay only for the tokens you use. Every top-up, credit and charge appears in your transaction history and monthly invoices.</p>
           </div>
-          <p className="mt-auto text-sm text-[#D6A94D]">No subscription · Pay per token</p>
+          <p className="mt-auto inline-flex w-fit rounded-full bg-gold-soft px-3 py-1 text-sm font-medium text-[#8a6418] ring-1 ring-gold/30 dark:text-gold">No subscription · Pay per token</p>
         </article>
         <article className="flex items-center gap-4 rounded-3xl border bg-card p-6 shadow-soft">
           <IconTile icon={ListTree} tone="navy" size="md" />

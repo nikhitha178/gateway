@@ -86,48 +86,45 @@ export function WelcomeHeader({ firstName, orgName, available, totalProviders }:
   )
 }
 
-/* ---------------- wallet (the one solid emphasis card) ---------------- */
+/* ---------------- wallet (the highlight card) ---------------- */
 
 export function WalletFeature({ balance, runwayDays, unsettled, spendSeries, className }: { balance: number; runwayDays: number; unsettled: number; spendSeries: number[]; className?: string }) {
   const negative = balance < 0
   const low = balance < 500
   return (
-    <section className={cn("relative flex min-w-0 flex-col overflow-hidden rounded-3xl bg-[#172B4D] p-6 text-white shadow-lift dark:border dark:bg-surface dark:text-foreground", className)}>
-      <div className="pointer-events-none absolute -right-20 -bottom-24 size-64 rounded-full bg-[#D6A94D]/15 blur-3xl" aria-hidden />
+    <section className={cn("feature-card flex min-w-0 flex-col rounded-3xl p-6", className)}>
       <div className="relative flex items-center justify-between gap-3">
-        <span className="flex items-center gap-2.5 text-sm font-medium text-white/80 dark:text-muted-foreground">
-          <span className="grid size-8 place-items-center rounded-lg bg-white/10 ring-1 ring-[#D6A94D]/30 dark:bg-icon-gold-bg">
-            <Wallet className="size-4 text-[#D6A94D]" strokeWidth={ICON_STROKE} aria-hidden />
-          </span>
+        <span className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
+          <IconTile icon={Wallet} tone="gold" />
           Wallet balance
         </span>
-        <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium text-white/80 dark:bg-elevated dark:text-muted-foreground">Current · USD</span>
+        <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-medium text-[#8a6418] ring-1 ring-gold/30 dark:text-gold">Current · USD</span>
       </div>
 
       <div className="relative mt-5">
-        <div className={cn("text-[38px] leading-none font-semibold tracking-[-0.03em] tabular", negative && "text-[#ff8a8e] dark:text-danger")}>{usd(balance)}</div>
-        <p className="mt-2 text-sm text-white/70 dark:text-muted-foreground">
-          {negative ? "Balance is negative — requests may be paused." : <>≈ <span className="font-medium text-[#D6A94D]">{runwayDays} days</span> of runway at the 7-day average spend</>}
+        <div className={cn("text-[38px] leading-none font-semibold tracking-[-0.03em] text-[#172B4D] tabular dark:text-foreground", negative && "text-danger dark:text-danger")}>{usd(balance)}</div>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {negative ? "Balance is negative — requests may be paused." : <>≈ <span className="font-semibold text-icon-gold">{runwayDays} days</span> of runway at the 7-day average spend</>}
         </p>
       </div>
 
-      <div className="relative mt-4 flex items-end justify-between gap-4">
+      <div className="feature-tile relative mt-4 flex items-end justify-between gap-4 px-4 py-3">
         <div className="text-[13px]">
-          <div className="text-white/60 dark:text-muted-foreground">Today’s usage (settles tonight)</div>
+          <div className="text-muted-foreground">Today’s usage (settles tonight)</div>
           <div className="font-semibold tabular">−{usd(unsettled)}</div>
         </div>
-        <Sparkline values={spendSeries} color="#D6A94D" width={110} height={34} />
+        <Sparkline values={spendSeries} color="var(--gold)" width={110} height={34} />
       </div>
 
       {low && (
-        <div role="status" className="relative mt-4 flex items-start gap-2 rounded-xl bg-white/10 px-3 py-2 text-[13px] text-white dark:bg-warning-soft dark:text-warning">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-[#D6A94D] dark:text-warning" strokeWidth={ICON_STROKE} aria-hidden />
+        <div role="status" className="relative mt-4 flex items-start gap-2 rounded-xl bg-warning-soft px-3 py-2 text-[13px] text-warning">
+          <TriangleAlert className="mt-0.5 size-4 shrink-0" strokeWidth={ICON_STROKE} aria-hidden />
           Balance is running low. Top up to avoid interrupted requests.
         </div>
       )}
 
       <div className="relative mt-auto pt-5">
-        <Button asChild className="h-10 w-full rounded-xl bg-[#D6A94D] text-[#1D1D1F] hover:bg-[#D6A94D]/90 [&_svg]:!text-[#1D1D1F]">
+        <Button asChild className="h-10 w-full rounded-xl bg-[#172B4D] text-white hover:bg-[#1f3a66] dark:bg-[#D6A94D] dark:text-[#1D1D1F] dark:hover:bg-[#D6A94D]/90 [&_svg]:!text-[#D6A94D] dark:[&_svg]:!text-[#1D1D1F]">
           <Link href="/wallet">
             <Plus strokeWidth={ICON_STROKE} /> Top up wallet
           </Link>

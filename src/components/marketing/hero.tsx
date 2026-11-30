@@ -32,7 +32,7 @@ function Pill({ children, icon = true }: { children: React.ReactNode; icon?: boo
  * a gentle glow, no hard shapes. Rings use the foreground colour at low opacity so they
  * read in both themes.
  */
-function HeroRings() {
+export function HeroRings() {
   return (
     <div aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 -z-0 size-[880px] -translate-x-1/2 -translate-y-1/2">
       <div className="absolute inset-[22%] rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--navy)_10%,transparent),transparent_70%)]" />
@@ -46,7 +46,7 @@ function HeroRings() {
 }
 
 /** Dotted texture on the left edge of the hero, fading towards the content. */
-function HeroDots() {
+export function HeroDots() {
   return (
     <svg aria-hidden className="pointer-events-none absolute inset-y-0 left-0 hidden w-[22vw] text-foreground [mask-image:linear-gradient(to_right,black,transparent)] lg:block">
       <defs>

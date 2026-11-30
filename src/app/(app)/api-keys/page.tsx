@@ -261,18 +261,18 @@ export default function ApiKeysPage() {
       </SectionCard>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <SectionCard title="Quick start" icon={Terminal} tone="navy" description="Call a routed model alias with any virtual key.">
+        <SectionCard fill title="Quick start" icon={Terminal} tone="navy" description="Call a routed model alias with any virtual key.">
           <div className="relative rounded-xl bg-[#0b0b0c] p-4 text-[#f5f5f7]">
             <div className="absolute top-2 right-2">
               <CopyButton value={snippet} label="Snippet copied" className="text-[#98989d] hover:bg-white/10 hover:text-white" />
             </div>
             <pre className="relative overflow-x-auto pr-8 font-mono text-[12px] leading-relaxed"><code>{snippet}</code></pre>
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">OpenAI-compatible format. In this demo no request is ever sent and demo keys can’t authenticate.</p>
+          <p className="mt-auto pt-3 text-xs text-muted-foreground">OpenAI-compatible format. In this demo no request is ever sent and demo keys can’t authenticate.</p>
         </SectionCard>
 
-        <SectionCard title="Security best practices" icon={ShieldCheck} tone="success">
-          <ul className="space-y-3 text-sm">
+        <SectionCard fill title="Security best practices" icon={ShieldCheck} tone="success">
+          <ul className="flex flex-1 flex-col justify-between gap-3 text-sm">
             {[
               "Give each service and environment its own key with only the models it needs.",
               "Set a monthly budget and RPM/TPM limits on keys used by automated jobs.",
