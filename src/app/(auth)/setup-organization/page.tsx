@@ -57,7 +57,7 @@ export default function SetupOrganizationPage() {
     setTimeout(() => {
       createOrg(name.trim())
       toast.success(`${name.trim()} is ready`, { description: "Let’s take a quick tour." })
-      router.push("/onboarding")
+      router.push("/dashboard")
     }, 800)
   }
 
@@ -114,7 +114,7 @@ export default function SetupOrganizationPage() {
                 aria-checked={useCase === u.id}
                 onClick={() => { setUseCase(u.id); setErrors((x) => ({ ...x, useCase: undefined })) }}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-xl border p-3 text-left text-sm transition-colors hover:bg-surface",
+                  "flex items-center gap-2.5 rounded-lg border p-3 text-left text-sm transition-colors hover:bg-surface",
                   useCase === u.id && "border-navy bg-navy-soft font-medium hover:bg-navy-soft",
                 )}
               >
@@ -130,7 +130,7 @@ export default function SetupOrganizationPage() {
           <div className="space-y-2">
             <Label htmlFor="region" className="text-[13px]">Data residency</Label>
             <Select value={region} onValueChange={setRegion}>
-              <SelectTrigger id="region" className="h-11 w-full rounded-xl">
+              <SelectTrigger id="region" className="h-11 w-full rounded-lg">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -141,7 +141,7 @@ export default function SetupOrganizationPage() {
           <div className="space-y-2">
             <Label htmlFor="currency" className="text-[13px]">Billing currency</Label>
             <Select value={currency} onValueChange={setCurrency}>
-              <SelectTrigger id="currency" className="h-11 w-full rounded-xl">
+              <SelectTrigger id="currency" className="h-11 w-full rounded-lg">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -152,10 +152,10 @@ export default function SetupOrganizationPage() {
         </div>
 
         <div className="flex gap-3">
-          <Button asChild variant="outline" className="h-11 rounded-xl">
+          <Button asChild variant="outline" className="h-11 rounded-lg">
             <Link href="/sign-up" aria-label="Back to sign up"><ArrowLeft /></Link>
           </Button>
-          <Button type="submit" className="h-11 flex-1 rounded-xl text-[15px]" disabled={loading}>
+          <Button type="submit" className="h-11 flex-1 rounded-lg text-[15px]" disabled={loading}>
             {loading && <Loader2 className="animate-spin" />} {loading ? "Creating workspace…" : "Continue"}
           </Button>
         </div>

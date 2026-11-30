@@ -89,7 +89,7 @@ export function TransactionSheet({ txn, orgName, balanceAfter, onClose }: { txn:
               <SheetDescription>{txn.description}</SheetDescription>
             </SheetHeader>
             <div className="space-y-6 px-4 pb-6">
-              <div className="rounded-2xl bg-surface p-5 text-center">
+              <div className="rounded-lg bg-surface p-5 text-center">
                 <p className="text-3xl font-semibold tracking-tight">
                   <Amount t={txn} />
                 </p>
@@ -115,12 +115,12 @@ export function TransactionSheet({ txn, orgName, balanceAfter, onClose }: { txn:
                 ))}
               </dl>
               {txn.type === "usage" && (
-                <p className="rounded-xl bg-icon-navy-bg p-3 text-[13px] text-muted-foreground">
+                <p className="rounded-lg bg-icon-navy-bg p-3 text-[13px] text-muted-foreground">
                   Usage settlements equal the day’s metered spend in Usage Analytics. Settlement runs nightly at 23:30 UTC.
                 </p>
               )}
-              {txn.status === "failed" && <p className="rounded-xl bg-danger-soft p-3 text-sm text-danger">The payment was declined by the issuer and did not change the balance.</p>}
-              {txn.status === "pending" && <p className="rounded-xl bg-warning-soft p-3 text-sm text-warning">Bank transfers usually settle within 1–2 business days. Pending funds aren’t in the balance yet.</p>}
+              {txn.status === "failed" && <p className="rounded-lg bg-danger-soft p-3 text-sm text-danger">The payment was declined by the issuer and did not change the balance.</p>}
+              {txn.status === "pending" && <p className="rounded-lg bg-warning-soft p-3 text-sm text-warning">Bank transfers usually settle within 1–2 business days. Pending funds aren’t in the balance yet.</p>}
               <Button variant="outline" className="w-full" onClick={() => toast("Receipt download started", { description: "Demo — no file is generated." })}>
                 Download receipt
               </Button>

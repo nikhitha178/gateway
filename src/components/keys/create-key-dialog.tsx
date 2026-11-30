@@ -70,7 +70,7 @@ export function CreateKeyDialog({ open, onOpenChange, defaultTeamId }: { open: b
               <DialogTitle>Create virtual API key</DialogTitle>
               <DialogDescription>Scope a key to a team, a set of models, a budget and rate limits.</DialogDescription>
             </DialogHeader>
-            <div className="flex items-start gap-2.5 rounded-xl bg-info-soft px-3 py-2.5 text-[13px] text-info">
+            <div className="flex items-start gap-2.5 rounded-lg bg-info-soft px-3 py-2.5 text-[13px] text-info">
               <FlaskConical className="mt-0.5 size-4 shrink-0" />
               Demo environment: the generated key is random text and can’t call any model.
             </div>

@@ -113,7 +113,7 @@ export function Hero() {
         </div>
 
         {/* --- marketplace panel --- */}
-        <div className="relative mt-8 animate-fade-up rounded-3xl border bg-surface/80 backdrop-blur [animation-delay:200ms]">
+        <div className="relative mt-8 animate-fade-up rounded-lg border bg-surface/80 backdrop-blur [animation-delay:200ms]">
           <div className="grid grid-cols-1 items-center gap-6 p-5 sm:px-8 sm:py-6 lg:grid-cols-[1fr_1.1fr] lg:gap-12 [&>*]:min-w-0">
             <div className="text-center lg:text-left">
               <Pill icon={false}>Explore the Marketplace</Pill>
@@ -131,7 +131,7 @@ export function Hero() {
             </div>
             <ul className="grid gap-2.5" aria-label="How the marketplace helps">
               {panelSteps.map((p) => (
-                <li key={p.title} className="flex items-start gap-3.5 rounded-2xl border bg-card px-4 py-3.5 shadow-soft">
+                <li key={p.title} className="flex items-start gap-3.5 rounded-lg border bg-card px-4 py-3.5 shadow-soft">
                   <IconTile icon={p.icon} tone="gold" size="md" />
                   <div className="min-w-0">
                     <p className="font-semibold tracking-tight">{p.title}</p>

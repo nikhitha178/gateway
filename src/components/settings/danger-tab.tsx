@@ -29,7 +29,7 @@ export function DangerTab() {
   const candidates = members.filter((m) => m.role !== "Owner")
 
   return (
-    <section className="rounded-2xl border border-danger/30 bg-card shadow-soft" aria-labelledby="danger-title">
+    <section className="rounded-lg border border-danger/30 bg-card shadow-soft" aria-labelledby="danger-title">
       <header className="px-6 pt-5">
         <h2 id="danger-title" className="text-[15px] font-semibold tracking-tight text-danger">Danger zone</h2>
         <p className="text-sm text-muted-foreground">These actions affect everyone in {org.name}.</p>
@@ -60,7 +60,7 @@ export function DangerTab() {
           <div className="space-y-2">
             <Label htmlFor="new-owner" className="text-[13px] font-medium">New owner</Label>
             <Select value={newOwner} onValueChange={setNewOwner}>
-              <SelectTrigger id="new-owner" className="h-11 w-full rounded-xl"><SelectValue placeholder="Select a member" /></SelectTrigger>
+              <SelectTrigger id="new-owner" className="h-11 w-full rounded-lg"><SelectValue placeholder="Select a member" /></SelectTrigger>
               <SelectContent>
                 {candidates.map((m) => <SelectItem key={m.email} value={m.email}>{m.name} · {m.role}</SelectItem>)}
               </SelectContent>
@@ -88,7 +88,7 @@ export function DangerTab() {
             <Label htmlFor="confirm-delete" className="text-[13px]">
               Type <span className="font-mono font-semibold">{org.slug}</span> to confirm
             </Label>
-            <Input id="confirm-delete" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" className="h-11 rounded-xl font-mono" />
+            <Input id="confirm-delete" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" className="h-11 rounded-lg font-mono" />
           </div>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>

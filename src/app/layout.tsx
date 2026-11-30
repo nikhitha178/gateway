@@ -40,7 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <TooltipProvider delayDuration={200}>
             <AppStateProvider>{children}</AppStateProvider>
           </TooltipProvider>
-          <Toaster position="bottom-right" richColors closeButton />
+          <Toaster closeButton />
         </ThemeProvider>
       </body>
     </html>

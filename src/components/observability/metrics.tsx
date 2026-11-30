@@ -73,7 +73,7 @@ function Delta({ value, invert, suffix = "vs previous period" }: { value: number
 /** Large, primary metric with an optional trend sparkline. */
 export function PrimaryMetric({ label, value, icon, tone = "navy", delta, invert, note, series, sparkColor = "var(--icon-navy)", className }: { label: string; value: string; icon: LucideIcon; tone?: IconTone; delta?: number; invert?: boolean; note: string; series?: number[]; sparkColor?: string; className?: string }) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-4 rounded-2xl border bg-card p-5 shadow-soft sm:p-6", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-5 shadow-soft sm:p-6", className)}>
       <div className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
           <IconTile icon={icon} tone={tone} />
@@ -119,7 +119,7 @@ export function CompactMetric({ label, value, icon, tone = "navy", hint, info, c
       </div>
     </>
   )
-  const cls = cn("flex min-w-0 items-center gap-3 rounded-2xl border bg-card px-4 py-3.5 shadow-soft", href && "transition-shadow hover:shadow-lift", className)
+  const cls = cn("flex min-w-0 items-center gap-3 rounded-lg border bg-card px-4 py-3.5 shadow-soft", href && "transition-shadow hover:shadow-lift", className)
   return href ? (
     <Link href={href} className={cls}>
       {body}
@@ -152,7 +152,7 @@ export function DistributionBar({ items, total, format, fill = false }: { items:
       </div>
       <ul className={fill ? "flex flex-1 flex-col justify-between gap-2" : "grid gap-2 sm:grid-cols-2"}>
         {items.map((i) => (
-          <li key={i.key} className="flex items-center justify-between gap-3 rounded-xl bg-surface/60 px-3 py-2 text-sm">
+          <li key={i.key} className="flex items-center justify-between gap-3 rounded-lg bg-surface/60 px-3 py-2 text-sm">
             <span className="flex min-w-0 items-center gap-2">
               <span className="size-2.5 shrink-0 rounded-full" style={{ background: i.tone }} />
               <span className="truncate">{i.label}</span>

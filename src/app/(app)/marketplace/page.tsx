@@ -130,7 +130,7 @@ export default function MarketplacePage() {
       <PageHeader title="AI Marketplace" />
 
       {/* AI discovery band — gold marks the marketplace in the icon system */}
-      <section aria-label="Marketplace summary" className="relative overflow-hidden rounded-3xl border bg-card p-6 shadow-soft sm:p-8">
+      <section aria-label="Marketplace summary" className="relative overflow-hidden rounded-lg border bg-card p-6 shadow-soft sm:p-8">
         <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--gold)_22%,transparent),transparent_70%)]" />
         <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/2 bg-grid [mask-image:linear-gradient(to_left,black,transparent)] opacity-60 md:block" />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -147,7 +147,7 @@ export default function MarketplacePage() {
               { label: "Providers", value: providers.length, icon: Server, tone: "navy" as const },
               { label: "Available", value: models.filter((m) => m.availability === "available").length, icon: CircleCheck, tone: "success" as const },
             ].map((s) => (
-              <div key={s.label} className="min-w-0 rounded-2xl border bg-background/70 px-3 py-3 backdrop-blur sm:px-4 lg:min-w-28">
+              <div key={s.label} className="min-w-0 rounded-lg border bg-background/70 px-3 py-3 backdrop-blur sm:px-4 lg:min-w-28">
                 <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                   <ToneIcon icon={s.icon} tone={s.tone} className="size-3.5" /> {s.label}
                 </dt>
@@ -297,7 +297,7 @@ export default function MarketplacePage() {
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl border bg-card p-6 pt-2 shadow-soft">
+            <div className="rounded-lg border bg-card p-6 pt-2 shadow-soft">
               <DataTable minWidth={820}>
                 <thead>
                   <tr>
@@ -366,7 +366,7 @@ export default function MarketplacePage() {
 
       {compare.length > 0 && (
         <div className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4 lg:left-64" role="region" aria-label="Compare tray">
-          <div className="glass flex w-full max-w-2xl items-center gap-3 rounded-2xl border p-3 shadow-lift">
+          <div className="glass flex w-full max-w-2xl items-center gap-3 rounded-lg border p-3 shadow-lift">
             <div className="relative flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
               {compareModels.map((m) => (
                 <span key={m.id} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-surface py-1 pr-1 pl-2.5 text-xs font-medium">

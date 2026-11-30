@@ -41,7 +41,7 @@ export function SectionHeading({ title, body, align = "center", action }: { titl
 /** Logo-style strip of providers (sits under the hero showcase, like a "works with" row). */
 export function ProviderStrip() {
   return (
-    <div id="providers" className="relative scroll-mt-24 rounded-3xl border bg-surface/80 px-2 pt-5 pb-3">
+    <div id="providers" className="relative scroll-mt-24 rounded-lg border bg-surface/80 px-2 pt-5 pb-3">
       {/* label sits on the top border, flanked by short rules */}
       <p className="absolute -top-2.5 left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full bg-background px-3 text-[13px] font-medium whitespace-nowrap text-foreground/80">
         <span className="h-px w-6 bg-muted-foreground/40" aria-hidden />
@@ -95,7 +95,7 @@ export function CategoriesSection() {
             <li key={c} className={i === 0 ? "lg:col-span-2" : undefined}>
               <Link
                 href="/marketplace"
-                className="group flex h-full flex-col gap-3 rounded-3xl border bg-card p-5 shadow-soft transition-colors hover:border-gold/50"
+                className="group flex h-full flex-col gap-3 rounded-lg border bg-card p-5 shadow-soft transition-colors hover:border-gold/50"
               >
                 <div className="flex items-center gap-3">
                   <IconTile icon={meta.icon} tone="gold" size="md" />
@@ -156,20 +156,20 @@ export function PricingHighlights() {
   const fmt = (n: number) => "$" + n.toFixed(5).replace(/0+$/, "")
   return (
     <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-      <div className="min-w-0 rounded-3xl border bg-card p-6 shadow-soft sm:p-7">
+      <div className="min-w-0 rounded-lg border bg-card p-6 shadow-soft sm:p-7">
         <h3 className="text-lg font-semibold tracking-tight">How token pricing works</h3>
         <p className="mt-1.5 text-sm text-muted-foreground">Every listing shows two rates, quoted in USD per 1M tokens.</p>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl bg-surface p-4">
+          <div className="rounded-lg bg-surface p-4">
             <p className="text-sm font-semibold">Input tokens</p>
             <p className="mt-1 text-sm text-muted-foreground">What you send — prompts, instructions and context.</p>
           </div>
-          <div className="rounded-2xl bg-surface p-4">
+          <div className="rounded-lg bg-surface p-4">
             <p className="text-sm font-semibold">Output tokens</p>
             <p className="mt-1 text-sm text-muted-foreground">What comes back — usually priced higher than input.</p>
           </div>
         </div>
-        <div className="mt-5 rounded-2xl border border-dashed p-4">
+        <div className="mt-5 rounded-lg border border-dashed p-4">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Example request</p>
           <dl className="mt-3 space-y-1.5 text-sm tabular">
             <div className="flex justify-between gap-4">
@@ -188,7 +188,7 @@ export function PricingHighlights() {
         </div>
       </div>
       <div className="flex flex-col gap-4">
-        <article className="feature-card flex flex-1 flex-col gap-4 rounded-3xl p-7">
+        <article className="feature-card flex flex-1 flex-col gap-4 rounded-lg p-7">
           <IconTile icon={Wallet} tone="gold" size="md" />
           <div>
             <h3 className="text-xl font-semibold tracking-tight text-[#172B4D] dark:text-foreground">Pay as you go</h3>
@@ -196,7 +196,7 @@ export function PricingHighlights() {
           </div>
           <p className="mt-auto inline-flex w-fit rounded-full bg-gold-soft px-3 py-1 text-sm font-medium text-[#8a6418] ring-1 ring-gold/30 dark:text-gold">No subscription · Pay per token</p>
         </article>
-        <article className="flex items-center gap-4 rounded-3xl border bg-card p-6 shadow-soft">
+        <article className="flex items-center gap-4 rounded-lg border bg-card p-6 shadow-soft">
           <IconTile icon={ListTree} tone="navy" size="md" />
           <p className="text-sm text-muted-foreground">
             <span className="font-semibold text-foreground">Per-request cost</span> is visible for every call in your request logs.

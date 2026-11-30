@@ -67,7 +67,7 @@ export function PreferencesTab() {
           <div className="space-y-2">
             <Label htmlFor="pref-tz" className="text-[13px] font-medium">Timezone</Label>
             <Select value={tz} onValueChange={setTz}>
-              <SelectTrigger id="pref-tz" className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="pref-tz" className="h-11 w-full rounded-lg"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {TIMEZONES.map((t) => <SelectItem key={t} value={t}>{t.replace("_", " ")}</SelectItem>)}
               </SelectContent>
@@ -76,7 +76,7 @@ export function PreferencesTab() {
           <div className="space-y-2">
             <Label htmlFor="pref-cur" className="text-[13px] font-medium">Default currency</Label>
             <Select value={currency} onValueChange={setCurrency}>
-              <SelectTrigger id="pref-cur" className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="pref-cur" className="h-11 w-full rounded-lg"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {CURRENCIES.map((c) => <SelectItem key={c.code} value={c.code}>{c.label}</SelectItem>)}
               </SelectContent>
@@ -101,7 +101,7 @@ export function PreferencesTab() {
           <div className="space-y-2">
             <Label htmlFor="pref-num" className="text-[13px] font-medium">Number format</Label>
             <Select value={display.numbers} onValueChange={(v) => setDisplay((d) => ({ ...d, numbers: v }))}>
-              <SelectTrigger id="pref-num" className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="pref-num" className="h-11 w-full rounded-lg"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="en-US">1,234.56</SelectItem>
                 <SelectItem value="de-DE">1.234,56</SelectItem>
@@ -113,7 +113,7 @@ export function PreferencesTab() {
           <div className="space-y-2">
             <Label htmlFor="pref-date" className="text-[13px] font-medium">Date format</Label>
             <Select value={display.dates} onValueChange={(v) => setDisplay((d) => ({ ...d, dates: v }))}>
-              <SelectTrigger id="pref-date" className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="pref-date" className="h-11 w-full rounded-lg"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="MMM d, yyyy">Nov 27, 2026</SelectItem>
                 <SelectItem value="d MMM yyyy">27 Nov 2026</SelectItem>
@@ -124,7 +124,7 @@ export function PreferencesTab() {
           <div className="space-y-2">
             <Label htmlFor="pref-landing" className="text-[13px] font-medium">Start page</Label>
             <Select value={display.landing} onValueChange={(v) => setDisplay((d) => ({ ...d, landing: v }))}>
-              <SelectTrigger id="pref-landing" className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="pref-landing" className="h-11 w-full rounded-lg"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="/dashboard">Overview</SelectItem>
                 <SelectItem value="/marketplace">AI Marketplace</SelectItem>

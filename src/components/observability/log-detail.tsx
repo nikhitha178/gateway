@@ -30,7 +30,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <section className="space-y-1">
       <h3 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{title}</h3>
-      <dl className="divide-y rounded-xl border bg-card px-3">{children}</dl>
+      <dl className="divide-y rounded-lg border bg-card px-3">{children}</dl>
     </section>
   )
 }
@@ -100,7 +100,7 @@ export function LogDetail({ log, onOpenChange }: { log: RequestLog | null; onOpe
                   { label: "Tokens (in / out)", value: `${num(log.tokensIn)} / ${num(log.tokensOut)}` },
                   { label: "Cost", value: usd(log.cost, 5) },
                 ].map((s) => (
-                  <div key={s.label} className="rounded-xl bg-surface px-3 py-2.5">
+                  <div key={s.label} className="rounded-lg bg-surface px-3 py-2.5">
                     <p className="text-xs text-muted-foreground">{s.label}</p>
                     <p className="mt-0.5 font-semibold tabular">{s.value}</p>
                   </div>
@@ -116,7 +116,7 @@ export function LogDetail({ log, onOpenChange }: { log: RequestLog | null; onOpe
 
               <section className="space-y-2">
                 <h3 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Attempt chain</h3>
-                <ol className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3 text-sm">
+                <ol className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-3 text-sm">
                   <li className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-2.5 py-1.5">
                     <Route className="size-3.5 text-icon-navy" aria-hidden /> {route?.alias ?? "request"}
                   </li>
@@ -145,7 +145,7 @@ export function LogDetail({ log, onOpenChange }: { log: RequestLog | null; onOpe
                 </p>
               </section>
 
-              <section className="space-y-3 rounded-xl border border-dashed p-4">
+              <section className="space-y-3 rounded-lg border border-dashed p-4">
                 <div className="flex items-start gap-3">
                   <IconTile icon={EyeOff} tone="navy" />
                   <div className="min-w-0 flex-1 space-y-1">

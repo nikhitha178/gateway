@@ -51,10 +51,10 @@ export default function SignInPage() {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <Button type="button" variant="outline" className="h-11 rounded-xl" onClick={() => toast("Single sign-on is a demo", { description: "No external provider is contacted." })}>
+        <Button type="button" variant="outline" className="h-11 rounded-lg" onClick={() => toast("Single sign-on is a demo", { description: "No external provider is contacted." })}>
           <Globe /> Google
         </Button>
-        <Button type="button" variant="outline" className="h-11 rounded-xl" onClick={() => toast("Single sign-on is a demo", { description: "No external provider is contacted." })}>
+        <Button type="button" variant="outline" className="h-11 rounded-lg" onClick={() => toast("Single sign-on is a demo", { description: "No external provider is contacted." })}>
           <Terminal /> GitHub
         </Button>
       </div>
@@ -91,7 +91,7 @@ export default function SignInPage() {
           <Checkbox id="remember" checked={remember} onCheckedChange={(v) => setRemember(!!v)} />
           <Label htmlFor="remember" className="text-sm font-normal">Remember me for 30 days</Label>
         </div>
-        <Button type="submit" className="h-11 w-full rounded-xl text-[15px]" disabled={loading}>
+        <Button type="submit" className="h-11 w-full rounded-lg text-[15px]" disabled={loading}>
           {loading && <Loader2 className="animate-spin" />} {loading ? "Signing in…" : "Sign in"}
         </Button>
       </form>
@@ -136,7 +136,7 @@ function ForgotPasswordDialog({ open, onOpenChange, initialEmail }: { open: bool
       <DialogContent className="sm:max-w-md">
         <form onSubmit={submit} noValidate className="space-y-6">
           <DialogHeader>
-            <span className="mb-2 grid size-11 place-items-center rounded-2xl bg-navy-soft text-navy">
+            <span className="mb-2 grid size-11 place-items-center rounded-lg bg-navy-soft text-navy">
               <Mail className="size-5" />
             </span>
             <DialogTitle>Reset your password</DialogTitle>

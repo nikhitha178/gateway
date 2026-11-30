@@ -82,9 +82,6 @@ interface AppState {
   // audit trail
   auditLog: GatewayAuditEvent[]
   audit: (e: AuditInput) => void
-
-  isAdmin: boolean
-  setIsAdmin: (v: boolean) => void
 }
 
 const Ctx = React.createContext<AppState | null>(null)
@@ -106,7 +103,6 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [transactions, setTransactions] = React.useState<Transaction[]>(seedTxns)
   const [keys, setKeys] = React.useState<VirtualKey[]>(seedKeys)
   const [auditLog, setAuditLog] = React.useState<GatewayAuditEvent[]>(seedAudit)
-  const [isAdmin, setIsAdmin] = React.useState(true)
 
   const providers = useCollection<ProviderConfig>(seedProviders)
   const teams = useCollection<Team>(seedTeams)
@@ -182,8 +178,6 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
     auditLog,
     audit,
-    isAdmin,
-    setIsAdmin,
   }
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

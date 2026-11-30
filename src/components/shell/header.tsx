@@ -1,8 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { useRouter } from "next/navigation"
-import { Bell, FlaskConical, House, Menu, Search } from "lucide-react"
+import { usePathname, useRouter } from "next/navigation"
+import { Bell, FlaskConical, House, LayoutDashboard, Menu, Search, ShieldCheck } from "lucide-react"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
@@ -12,9 +12,8 @@ import { Breadcrumbs } from "@/components/shell/breadcrumbs"
 import { SidebarContent } from "@/components/shell/sidebar"
 import { UserMenu } from "@/components/shell/user-menu"
 import { ThemeToggle } from "@/components/shared/theme-toggle"
-import { navGroups } from "@/components/shell/nav-config"
+import { isAdminPath, navGroupsFor } from "@/components/shell/nav-config"
 import { models } from "@/lib/mock-data"
-import { useAppState } from "@/providers/app-state"
 
 const notifications = [
   { title: "DeepSeek models unavailable", body: "Simulated provider outage — marked unavailable in the marketplace.", time: "6h ago", tone: "bg-danger" },
@@ -26,7 +25,8 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = React.useState(false)
   const [cmdOpen, setCmdOpen] = React.useState(false)
   const router = useRouter()
-  const { isAdmin } = useAppState()
+  const pathname = usePathname()
+  const admin = isAdminPath(pathname)
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -67,7 +67,7 @@ export function Header() {
       <button
         type="button"
         onClick={() => setCmdOpen(true)}
-        className="hidden h-9 w-60 items-center gap-2 rounded-xl bg-surface px-3 text-sm text-muted-foreground transition-colors hover:text-foreground md:flex"
+        className="hidden h-9 w-60 items-center gap-2 rounded-lg bg-surface px-3 text-sm text-muted-foreground transition-colors hover:text-foreground md:flex"
       >
         <Search className="size-4" />
         <span className="flex-1 text-left">Search Peafox…</span>
@@ -119,10 +119,17 @@ export function Header() {
             <CommandItem value="Home public site" onSelect={() => go("/")}>
               <House className="size-4" /> Home
             </CommandItem>
+            {admin ? (
+              <CommandItem value="Switch to user dashboard" onSelect={() => go("/dashboard")}>
+                <LayoutDashboard className="size-4" /> User dashboard
+              </CommandItem>
+            ) : (
+              <CommandItem value="Switch to admin dashboard admin view" onSelect={() => go("/admin")}>
+                <ShieldCheck className="size-4" /> Admin dashboard
+              </CommandItem>
+            )}
           </CommandGroup>
-          {navGroups
-            .filter((g) => !g.admin || isAdmin)
-            .map((g) => (
+          {navGroupsFor(pathname).map((g) => (
               <CommandGroup key={g.label} heading={g.label}>
                 {g.items.map((i) => (
                   <CommandItem key={i.href} value={`${g.label} ${i.title}`} onSelect={() => go(i.href)}>
@@ -131,6 +138,7 @@ export function Header() {
                 ))}
               </CommandGroup>
             ))}
+          {!admin && (
           <CommandGroup heading="Models">
             {models.slice(0, 12).map((m) => (
               <CommandItem key={m.id} value={`model ${m.name}`} onSelect={() => go(`/marketplace/${m.id}`)}>
@@ -138,6 +146,7 @@ export function Header() {
               </CommandItem>
             ))}
           </CommandGroup>
+          )}
         </CommandList>
       </CommandDialog>
     </header>

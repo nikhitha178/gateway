@@ -51,7 +51,7 @@ export function ThemeSegmented({ className, iconOnly = false }: { className?: st
   const { theme, setTheme } = useTheme()
   const mounted = useMounted()
   return (
-    <div role="radiogroup" aria-label="Theme" className={cn("inline-flex bg-surface p-1", iconOnly ? "rounded-full" : "rounded-xl", className)}>
+    <div role="radiogroup" aria-label="Theme" className={cn("inline-flex bg-surface p-1", iconOnly ? "rounded-full" : "rounded-lg", className)}>
       {options.map((o) => {
         const active = mounted && theme === o.value
         return (

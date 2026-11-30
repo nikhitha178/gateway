@@ -83,7 +83,7 @@ export function FilterBar({ filters, set, reset, extra, className }: { filters: 
   const dirty = chips.length > 0 || filters.range !== defaultFilters.range
 
   return (
-    <div className={cn("space-y-3 rounded-2xl border bg-card p-3 shadow-soft sm:p-4", className)} role="search" aria-label="Analytics filters">
+    <div className={cn("space-y-3 rounded-lg border bg-card p-3 shadow-soft sm:p-4", className)} role="search" aria-label="Analytics filters">
       <div className="flex flex-wrap items-center gap-2">
         <Select value={filters.range} onValueChange={(v) => set("range", v as RangeKey)}>
           <SelectTrigger size="sm" className="w-44 bg-background font-medium" aria-label="Date range">

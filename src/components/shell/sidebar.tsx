@@ -3,10 +3,10 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LifeBuoy, PanelLeftClose, PanelLeftOpen, Wallet, X } from "lucide-react"
+import { ArrowLeftRight, LayoutDashboard, PanelLeftClose, PanelLeftOpen, ShieldCheck, Wallet, X } from "lucide-react"
 import { Logo, LogoMark } from "@/components/brand/logo"
 import { OrgSwitcher } from "@/components/shell/org-switcher"
-import { allNavItems, homeItem, navGroups, type NavItem } from "@/components/shell/nav-config"
+import { allNavItems, isAdminPath, navGroupsFor, type NavItem } from "@/components/shell/nav-config"
 import { ICON_STROKE } from "@/components/shared/icon-tile"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useAppState } from "@/providers/app-state"
@@ -101,20 +101,13 @@ function NavLink({ item, active, showTooltip, onNavigate }: { item: NavItem; act
 
 export function SidebarNav({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
   const pathname = usePathname()
-  const { isAdmin } = useAppState()
   // Only the most specific matching item is active (e.g. /marketplace/[id] keeps AI Marketplace active).
   const matches = allNavItems.map((i) => i.href).filter((h) => pathname === h || pathname.startsWith(h + "/"))
   const activeHref = matches.sort((a, b) => b.length - a.length)[0]
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : href === activeHref)
+  const isActive = (href: string) => href === activeHref
   return (
-    <nav aria-label="Main" className="space-y-4 collapsed:space-y-2">
-      <div className="space-y-0.5" role="group" aria-label="Home">
-        <p className="px-2.5 pb-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase collapsed:sr-only">Home</p>
-        <NavLink item={homeItem} active={isActive("/")} showTooltip={collapsed} onNavigate={onNavigate} />
-      </div>
-      {navGroups
-        .filter((g) => !g.admin || isAdmin)
-        .map((group) => (
+    <nav aria-label="Main" className="space-y-3 collapsed:space-y-2">
+      {navGroupsFor(pathname).map((group) => (
           <div key={group.label} className="space-y-0.5" role="group" aria-label={group.label}>
             <p className="px-2.5 pb-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground/80 uppercase collapsed:sr-only">{group.label}</p>
             <div aria-hidden className="mx-auto mb-1.5 hidden h-px w-6 bg-border collapsed:block" />
@@ -133,12 +126,29 @@ export function SidebarNav({ onNavigate, collapsed = false }: { onNavigate?: () 
 
 export function SidebarContent({ onNavigate, onClose, collapsed = false, onToggle }: { onNavigate?: () => void; onClose?: () => void; collapsed?: boolean; onToggle?: () => void }) {
   const { balance } = useAppState()
-  const walletLink = (
+  const admin = isAdminPath(usePathname())
+  const walletLink = admin ? (
+    <Link
+      href="/dashboard"
+      onClick={onNavigate}
+      aria-label={collapsed ? "Switch to user dashboard" : undefined}
+      className="group/wallet flex items-center gap-2.5 rounded-lg border bg-background p-3 text-sm font-medium transition-colors hover:bg-surface collapsed:mx-auto collapsed:grid collapsed:size-10 collapsed:place-items-center collapsed:p-0"
+    >
+      <span className="grid size-6 shrink-0 place-items-center rounded-md bg-icon-navy-bg text-icon-navy collapsed:bg-transparent">
+        <LayoutDashboard className="size-3.5" strokeWidth={ICON_STROKE} aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1 collapsed:sr-only">
+        User dashboard
+        <span className="block text-xs font-normal text-muted-foreground">Back to your workspace</span>
+      </span>
+      <ArrowLeftRight className="size-3.5 text-muted-foreground collapsed:hidden" aria-hidden />
+    </Link>
+  ) : (
     <Link
       href="/wallet"
       onClick={onNavigate}
       aria-label={collapsed ? `Wallet balance ${usd(balance)}` : undefined}
-      className="group/wallet block rounded-2xl border bg-background p-3 transition-colors hover:bg-surface collapsed:mx-auto collapsed:grid collapsed:size-10 collapsed:place-items-center collapsed:p-0"
+      className="group/wallet block rounded-lg border bg-background p-3 transition-colors hover:bg-surface collapsed:mx-auto collapsed:grid collapsed:size-10 collapsed:place-items-center collapsed:p-0"
     >
       <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <span className="grid size-6 place-items-center rounded-md bg-icon-navy-bg text-icon-navy collapsed:bg-transparent">
@@ -151,7 +161,7 @@ export function SidebarContent({ onNavigate, onClose, collapsed = false, onToggl
   )
 
   return (
-    <div className="flex h-full flex-col gap-5 px-3 py-4 collapsed:gap-3 collapsed:py-3">
+    <div className="flex h-full flex-col gap-4 px-3 py-4 collapsed:gap-3 collapsed:py-3">
       <div className="flex min-h-9 items-center justify-between gap-2 pl-1.5 collapsed:flex-col collapsed:justify-center collapsed:gap-2 collapsed:pl-0">
         <Logo href="/" className="collapsed:hidden" />
         <Link href="/" aria-label="Peafox home" className="hidden rounded-lg collapsed:block">
@@ -166,7 +176,19 @@ export function SidebarContent({ onNavigate, onClose, collapsed = false, onToggl
       </div>
 
       <div className="collapsed:hidden">
-        <OrgSwitcher />
+        {admin ? (
+          <div className="flex items-center gap-2.5 rounded-lg border bg-background px-2.5 py-2">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-icon-gold-bg text-icon-gold ring-1 ring-gold/25">
+              <ShieldCheck className="size-4" strokeWidth={ICON_STROKE} aria-hidden />
+            </span>
+            <span className="min-w-0 leading-tight">
+              <span className="block text-sm font-semibold">Admin console</span>
+              <span className="block text-xs text-muted-foreground">All organizations</span>
+            </span>
+          </div>
+        ) : (
+          <OrgSwitcher />
+        )}
       </div>
 
       <div className="-mx-3 flex-1 overflow-x-hidden overflow-y-auto px-3 pt-1">
@@ -177,18 +199,11 @@ export function SidebarContent({ onNavigate, onClose, collapsed = false, onToggl
         {collapsed ? (
           <Tooltip>
             <TooltipTrigger asChild>{walletLink}</TooltipTrigger>
-            <TooltipContent side="right" sideOffset={10}>Wallet · {usd(balance)}</TooltipContent>
+            <TooltipContent side="right" sideOffset={10}>{admin ? "User dashboard" : `Wallet · ${usd(balance)}`}</TooltipContent>
           </Tooltip>
         ) : (
           walletLink
         )}
-        <Link
-          href="/onboarding"
-          onClick={onNavigate}
-          className="flex h-9 items-center gap-3 rounded-[10px] px-2.5 text-sm text-muted-foreground hover:bg-sidebar-accent hover:text-foreground collapsed:hidden"
-        >
-          <LifeBuoy className="size-4 text-icon-navy/75" strokeWidth={ICON_STROKE} /> Getting started
-        </Link>
       </div>
     </div>
   )

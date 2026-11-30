@@ -84,7 +84,7 @@ export default function HomePage() {
             </ol>
           </div>
 
-          <div className="feature-card mt-14 rounded-[32px] px-6 py-14 text-center sm:px-12">
+          <div className="feature-card mt-14 rounded-lg px-6 py-14 text-center sm:px-12">
             {/* faint rings echo the hero backdrop */}
             <svg aria-hidden viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" className="pointer-events-none absolute inset-0 h-full w-full text-foreground">
               {[110, 170, 235, 305].map((rad, i) => (

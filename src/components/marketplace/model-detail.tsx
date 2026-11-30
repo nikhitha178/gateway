@@ -83,7 +83,7 @@ const data = await res.json()`,
 
 function Spec({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="rounded-xl bg-surface p-4">
+    <div className="rounded-lg bg-surface p-4">
       <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
       <dd className="mt-1 text-lg font-semibold tracking-tight tabular">{value}</dd>
     </div>
@@ -196,12 +196,12 @@ export function ModelDetail({ modelId }: { modelId: string }) {
 
             <TabsContent value="pricing" className="space-y-6">
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border bg-card p-5 shadow-soft">
+                <div className="rounded-lg border bg-card p-5 shadow-soft">
                   <p className="text-sm text-muted-foreground">Input</p>
                   <p className="mt-1 text-3xl font-semibold tracking-tight tabular">{usd(model.inputPrice)}</p>
                   <p className="text-xs text-muted-foreground">per 1M tokens</p>
                 </div>
-                <div className="rounded-2xl border bg-card p-5 shadow-soft">
+                <div className="rounded-lg border bg-card p-5 shadow-soft">
                   <p className="text-sm text-muted-foreground">Output</p>
                   <p className="mt-1 text-3xl font-semibold tracking-tight tabular">{hasOutput ? usd(model.outputPrice) : "—"}</p>
                   <p className="text-xs text-muted-foreground">{hasOutput ? "per 1M tokens" : "Not billed for this model"}</p>
@@ -225,7 +225,7 @@ export function ModelDetail({ modelId }: { modelId: string }) {
                       <Slider id="est-out" aria-label="Output tokens per month in millions" min={0} max={500} step={1} value={[outputM]} onValueChange={([v]) => setOutputM(v)} />
                     </div>
                   )}
-                  <div className="flex items-end justify-between rounded-xl bg-navy-soft p-4">
+                  <div className="flex items-end justify-between rounded-lg bg-navy-soft p-4">
                     <div>
                       <p className="text-sm text-navy">Estimated monthly cost</p>
                       <p className="text-xs text-muted-foreground">
@@ -257,7 +257,7 @@ export function ModelDetail({ modelId }: { modelId: string }) {
                   </TabsList>
                   {(Object.keys(code) as (keyof typeof code)[]).map((lang) => (
                     <TabsContent key={lang} value={lang}>
-                      <div className="relative rounded-xl bg-surface">
+                      <div className="relative rounded-lg bg-surface">
                         <CopyButton value={code[lang]} label="Snippet copied" className="absolute top-2 right-2" />
                         <pre className="relative overflow-x-auto p-4 pr-12 font-mono text-[13px] leading-relaxed"><code>{code[lang]}</code></pre>
                       </div>
@@ -283,7 +283,7 @@ export function ModelDetail({ modelId }: { modelId: string }) {
         <aside className="grid min-w-0 gap-6 lg:grid-cols-3">
           <SectionCard fill title="Your usage" description="Month to date · demo data" icon={Activity} tone="navy">
             {mtd.requests === 0 ? (
-              <p className="flex flex-1 items-center justify-center rounded-xl bg-surface/60 p-4 text-sm text-muted-foreground">No requests this month.</p>
+              <p className="flex flex-1 items-center justify-center rounded-lg bg-surface/60 p-4 text-sm text-muted-foreground">No requests this month.</p>
             ) : (
               <dl className="flex flex-1 flex-col justify-between gap-2 text-sm">
                 {[
@@ -291,7 +291,7 @@ export function ModelDetail({ modelId }: { modelId: string }) {
                   { label: "Tokens", value: compact(mtd.tokens) },
                   { label: "Spend", value: usd(mtd.cost) },
                 ].map((row) => (
-                  <div key={row.label} className="flex items-center justify-between rounded-xl bg-surface/60 px-3.5 py-2.5">
+                  <div key={row.label} className="flex items-center justify-between rounded-lg bg-surface/60 px-3.5 py-2.5">
                     <dt className="text-muted-foreground">{row.label}</dt>
                     <dd className="font-semibold tabular">{row.value}</dd>
                   </div>
@@ -345,7 +345,7 @@ export function ModelDetail({ modelId }: { modelId: string }) {
             )}
           </SectionCard>
 
-          <div className="flex items-center gap-2 rounded-2xl bg-surface p-4 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 rounded-lg bg-surface p-4 text-xs text-muted-foreground">
             <Server className="size-4 shrink-0" /> Add this model to a routing configuration to give it automatic fallbacks.
           </div>
         </aside>

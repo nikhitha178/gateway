@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 
 export function ProviderCard({ provider, className, action }: { provider: Provider; className?: string; action?: React.ReactNode }) {
   return (
-    <article className={cn("flex min-w-0 flex-col gap-4 rounded-2xl border bg-card p-5 shadow-soft", className)}>
+    <article className={cn("flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-5 shadow-soft", className)}>
       <div className="flex items-start gap-3">
         <ProviderAvatar providerId={provider.id} />
         <div className="min-w-0 flex-1">

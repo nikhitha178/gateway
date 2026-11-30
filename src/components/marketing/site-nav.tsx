@@ -84,7 +84,7 @@ export function SiteNav() {
           <Logo href="/" className="mt-1" />
           <nav aria-label="Mobile" className="mt-8 flex flex-col gap-1">
             {links.map((l) => (
-              <NavLink key={l.label} {...l} onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 text-[15px]" />
+              <NavLink key={l.label} {...l} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2.5 text-[15px]" />
             ))}
           </nav>
           <div className="mt-6 flex flex-col gap-2 border-t pt-6">

@@ -32,7 +32,7 @@ export function FormField({ id, label, error, hint, labelAction, className, type
           type={isPassword && show ? "text" : type}
           aria-invalid={!!error}
           aria-describedby={describedBy}
-          className={cn("h-11 rounded-xl bg-background px-3.5 text-[15px]", isPassword && "pr-11", className)}
+          className={cn("h-11 rounded-lg bg-background px-3.5 text-[15px]", isPassword && "pr-11", className)}
           {...props}
         />
         {isPassword && (

@@ -38,7 +38,7 @@ const labels: Record<Lang, string> = { curl: "cURL", typescript: "TypeScript", p
 export function CodePreview({ className }: { className?: string }) {
   const [lang, setLang] = React.useState<Lang>("curl")
   return (
-    <div className={cn("overflow-hidden rounded-3xl border bg-[#0d1424] text-[#e6e9ef] shadow-lift dark:bg-elevated", className)}>
+    <div className={cn("overflow-hidden rounded-lg border bg-[#0d1424] text-[#e6e9ef] shadow-lift dark:bg-elevated", className)}>
       <div className="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
         <div className="flex gap-1.5" aria-hidden>
           <span className="size-2.5 rounded-full bg-white/15" />

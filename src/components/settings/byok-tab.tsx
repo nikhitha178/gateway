@@ -173,7 +173,7 @@ export function ByokTab() {
               </div>
             )}
           </SectionCard>
-          <div className="flex items-start gap-3 rounded-2xl border border-warning/30 bg-warning-soft p-4 text-[13px] text-warning">
+          <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning-soft p-4 text-[13px] text-warning">
             <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
             <p>Never paste real provider secrets into this demo. The form only accepts placeholder values beginning with <code className="font-mono">demo-</code>.</p>
           </div>
@@ -284,7 +284,7 @@ function CredentialDialog({ open, onOpenChange, initial, onSave, orgId }: { open
             <DialogDescription>Simulated — nothing is sent to a provider or stored outside this browser tab.</DialogDescription>
           </DialogHeader>
 
-          <div className="flex items-start gap-2 rounded-xl border border-warning/30 bg-warning-soft p-3 text-[13px] text-warning" role="note">
+          <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-soft p-3 text-[13px] text-warning" role="note">
             <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
               <strong>Do not paste real secrets</strong> — this demo stores nothing; any value is replaced by a masked placeholder.
@@ -294,7 +294,7 @@ function CredentialDialog({ open, onOpenChange, initial, onSave, orgId }: { open
           <div className="space-y-2">
             <Label htmlFor="byok-provider" className="text-[13px] font-medium">Provider</Label>
             <Select value={providerId} onValueChange={setProviderId} disabled={!!initial}>
-              <SelectTrigger id="byok-provider" className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="byok-provider" className="h-11 w-full rounded-lg"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {providers.map((p) => (
                   <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
@@ -316,7 +316,7 @@ function CredentialDialog({ open, onOpenChange, initial, onSave, orgId }: { open
               placeholder="demo-placeholder-only"
               aria-invalid={!!errors.secret}
               aria-describedby="byok-secret-help"
-              className="h-11 rounded-xl font-mono"
+              className="h-11 rounded-lg font-mono"
               onChange={() => errors.secret && setErrors((x) => ({ ...x, secret: "" }))}
             />
             <p id="byok-secret-help" role={errors.secret ? "alert" : undefined} className={`text-[13px] ${errors.secret ? "text-danger" : "text-muted-foreground"}`}>
@@ -328,7 +328,7 @@ function CredentialDialog({ open, onOpenChange, initial, onSave, orgId }: { open
             <div className="space-y-2">
               <Label htmlFor="byok-status" className="text-[13px] font-medium">Status</Label>
               <Select value={status} onValueChange={(v) => setStatus(v as ByokCredential["status"])}>
-                <SelectTrigger id="byok-status" className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger>
+                <SelectTrigger id="byok-status" className="h-11 w-full rounded-lg"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="active">Active</SelectItem>
                   <SelectItem value="disabled">Disabled</SelectItem>

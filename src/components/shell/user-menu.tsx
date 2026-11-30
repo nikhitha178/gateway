@@ -1,14 +1,13 @@
 "use client"
 
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
-import { CreditCard, Laptop, LogOut, Moon, Settings, Shield, Sun, User } from "lucide-react"
+import { CreditCard, LayoutDashboard, Laptop, LogOut, Moon, Settings, Shield, Sun, User } from "lucide-react"
 import { toast } from "sonner"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -22,7 +21,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useMounted } from "@/components/shared/theme-toggle"
-import { useAppState } from "@/providers/app-state"
+import { isAdminPath } from "@/components/shell/nav-config"
 import { currentUser } from "@/lib/mock-data"
 import { initials } from "@/lib/format"
 
@@ -30,7 +29,7 @@ export function UserMenu() {
   const router = useRouter()
   const { theme, setTheme } = useTheme()
   const mounted = useMounted()
-  const { isAdmin, setIsAdmin } = useAppState()
+  const admin = isAdminPath(usePathname())
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="rounded-full" aria-label="Open user menu">
@@ -69,16 +68,16 @@ export function UserMenu() {
             </DropdownMenuRadioGroup>
           </DropdownMenuSubContent>
         </DropdownMenuSub>
-        <DropdownMenuCheckboxItem
-          checked={isAdmin}
-          onCheckedChange={(v) => {
-            setIsAdmin(!!v)
-            toast(v ? "Admin console enabled" : "Admin console hidden", { description: "Demo role toggle — no real permissions change." })
-            if (!v && window.location.pathname.startsWith("/admin")) router.push("/dashboard")
-          }}
-        >
-          <Shield className="size-4" /> Admin view
-        </DropdownMenuCheckboxItem>
+        {/* switches between the two dashboards: /dashboard (user) and /admin (administrator) */}
+        {admin ? (
+          <DropdownMenuItem asChild>
+            <Link href="/dashboard"><LayoutDashboard /> User view</Link>
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem asChild>
+            <Link href="/admin"><Shield /> Admin view</Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={() => {

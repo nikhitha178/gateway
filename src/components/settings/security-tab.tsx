@@ -39,7 +39,7 @@ export function SecurityTab() {
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-xl bg-success-soft text-success"><ShieldCheck className="size-4" /></span>
+              <span className="grid size-10 place-items-center rounded-lg bg-success-soft text-success"><ShieldCheck className="size-4" /></span>
               <div>
                 <Label htmlFor="twofa" className="text-sm font-medium">Require 2FA for my account</Label>
                 <p className="text-[13px] text-muted-foreground">{twoFa ? "Enabled with authenticator app" : "Not enabled"}</p>
@@ -66,7 +66,7 @@ export function SecurityTab() {
         <ul className="divide-y">
           {sessions.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center gap-3 py-3.5 first:pt-0 last:pb-0">
-              <span className="grid size-10 place-items-center rounded-xl bg-surface text-muted-foreground">
+              <span className="grid size-10 place-items-center rounded-lg bg-surface text-muted-foreground">
                 {s.mobile ? <Smartphone className="size-4" /> : <Laptop className="size-4" />}
               </span>
               <div className="min-w-0 flex-1">
@@ -84,7 +84,7 @@ export function SecurityTab() {
       <SectionCard title="IP allowlist" icon={Network} tone="navy" description="Restrict API and console access to these IPv4 addresses or CIDR ranges. Leave empty to allow all.">
         <div className="space-y-2">
           <Label htmlFor="ip-list" className="sr-only">Allowed IP addresses</Label>
-          <Textarea id="ip-list" rows={5} value={ips} onChange={(e) => { setIps(e.target.value); setIpErr("") }} aria-invalid={!!ipErr} aria-describedby="ip-help" className="rounded-xl font-mono text-[13px]" placeholder={"192.168.1.0/24\n203.0.113.42"} />
+          <Textarea id="ip-list" rows={5} value={ips} onChange={(e) => { setIps(e.target.value); setIpErr("") }} aria-invalid={!!ipErr} aria-describedby="ip-help" className="rounded-lg font-mono text-[13px]" placeholder={"192.168.1.0/24\n203.0.113.42"} />
           <p id="ip-help" className={`text-[13px] ${ipErr ? "text-danger" : "text-muted-foreground"}`} role={ipErr ? "alert" : undefined}>{ipErr || "One address or range per line."}</p>
         </div>
         <div className="mt-4 flex justify-end">

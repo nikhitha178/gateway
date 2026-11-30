@@ -86,7 +86,7 @@ export function ProviderSheet({
               </div>
 
               <TabsContent value="overview" className="space-y-8 p-6">
-                <dl className="grid grid-cols-2 gap-4 rounded-xl bg-surface p-4 sm:grid-cols-4">
+                <dl className="grid grid-cols-2 gap-4 rounded-lg bg-surface p-4 sm:grid-cols-4">
                   <MiniStat label="Requests · 30d" value={compact(t.requests)} />
                   <MiniStat label="Spend · 30d" value={usd(t.cost)} />
                   <MiniStat label="Avg latency" value={t.requests ? `${t.latency} ms` : "—"} />
@@ -100,7 +100,7 @@ export function ProviderSheet({
                 </dl>
                 <section className="space-y-3">
                   <h3 className="text-sm font-semibold">Circuit breaker</h3>
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-surface p-4">
                     <CircuitIndicator state={p.circuit} />
                     <div className="flex gap-2">
                       <Button size="sm" variant="outline" disabled={p.circuit === "open"} onClick={() => onCircuit("open")}><Zap /> Force open</Button>
@@ -109,7 +109,7 @@ export function ProviderSheet({
                   </div>
                   <p className="text-xs text-muted-foreground">Trips at {p.thresholdError}% errors or {p.thresholdLatency} ms p95 — change in Settings.</p>
                 </section>
-                <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger/30 p-4">
+                <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-danger/30 p-4">
                   <div className="min-w-0">
                     <div className="text-sm font-semibold">Provider kill switch</div>
                     <p className="text-xs text-muted-foreground">{p.enabled ? "Immediately stop all traffic to this provider." : "Traffic is currently blocked."}</p>
@@ -122,7 +122,7 @@ export function ProviderSheet({
                 {catalogue.length === 0 ? (
                   <EmptyState title="No models listed" description="This provider has no models in the marketplace yet." />
                 ) : (
-                  <ul className="divide-y rounded-xl border">
+                  <ul className="divide-y rounded-lg border">
                     {catalogue.map((m) => (
                       <li key={m.id}>
                         <Link href={`/marketplace/${m.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surface/70">
@@ -181,11 +181,11 @@ export function ProviderSheet({
                 <section className="space-y-3">
                   <h3 className="text-sm font-semibold">Incidents</h3>
                   {(incidents[p.id] ?? []).length === 0 ? (
-                    <p className="rounded-xl bg-surface p-4 text-sm text-muted-foreground">No incidents in the last 30 days.</p>
+                    <p className="rounded-lg bg-surface p-4 text-sm text-muted-foreground">No incidents in the last 30 days.</p>
                   ) : (
                     <ul className="space-y-2">
                       {incidents[p.id].map((i) => (
-                        <li key={i.title} className="flex items-start gap-3 rounded-xl border p-3">
+                        <li key={i.title} className="flex items-start gap-3 rounded-lg border p-3">
                           <TriangleAlert className={i.status === "resolved" ? "mt-0.5 size-4 shrink-0 text-success" : "mt-0.5 size-4 shrink-0 text-warning"} strokeWidth={1.75} aria-hidden />
                           <div className="min-w-0 flex-1 text-sm">
                             <div className="font-medium">{i.title}</div>

@@ -61,7 +61,7 @@ export function GeneralTab() {
           />
           <div className="space-y-2 md:col-span-2">
             <Label htmlFor="org-desc" className="text-[13px] font-medium">Description</Label>
-            <Textarea id="org-desc" rows={3} value={form.description} onChange={(e) => { setForm({ ...form, description: e.target.value }); setErrors({ ...errors, description: "" }) }} aria-invalid={!!errors.description} className="rounded-xl" />
+            <Textarea id="org-desc" rows={3} value={form.description} onChange={(e) => { setForm({ ...form, description: e.target.value }); setErrors({ ...errors, description: "" }) }} aria-invalid={!!errors.description} className="rounded-lg" />
             <p className={`text-[13px] ${errors.description ? "text-danger" : "text-muted-foreground"}`}>{errors.description || `${form.description.length}/280`}</p>
           </div>
         </div>
@@ -72,7 +72,7 @@ export function GeneralTab() {
           <div className="space-y-2">
             <Label htmlFor="default-model" className="text-[13px] font-medium">Default model</Label>
             <Select value={form.model} onValueChange={(v) => setForm({ ...form, model: v })}>
-              <SelectTrigger id="default-model" className="h-11 w-full rounded-xl">
+              <SelectTrigger id="default-model" className="h-11 w-full rounded-lg">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -87,7 +87,7 @@ export function GeneralTab() {
           <div className="space-y-2">
             <Label htmlFor="data-region" className="text-[13px] font-medium">Data residency region</Label>
             <Select value={form.region} onValueChange={(v) => setForm({ ...form, region: v })}>
-              <SelectTrigger id="data-region" className="h-11 w-full rounded-xl">
+              <SelectTrigger id="data-region" className="h-11 w-full rounded-lg">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

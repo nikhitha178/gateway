@@ -15,7 +15,7 @@ export function ModelCard({ model, className, action }: { model: Model; classNam
   return (
     <article
       className={cn(
-        "group relative flex min-w-0 flex-col gap-4 rounded-2xl border bg-card p-5 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-lift",
+        "group relative flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-5 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-lift",
         model.featured && "ring-1 ring-gold/20",
         className,
       )}
@@ -24,7 +24,7 @@ export function ModelCard({ model, className, action }: { model: Model; classNam
         <ProviderAvatar providerId={model.providerId} />
         <div className="min-w-0 flex-1">
           <h3 className="flex items-center gap-1.5 truncate font-semibold tracking-tight">
-            <Link href={`/marketplace/${model.id}`} className="truncate after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none">
+            <Link href={`/marketplace/${model.id}`} className="truncate after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none">
               {model.name}
             </Link>
             {model.featured && (

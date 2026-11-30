@@ -19,8 +19,7 @@ const workspace: ScopeItem[] = [
   { title: "Usage Analytics", href: "/usage", description: "Track tokens, requests and spend over time" },
   { title: "Request Logs", href: "/logs", description: "Status, latency, tokens and cost per request" },
   { title: "API Keys", href: "/api-keys", description: "Create, rotate, revoke and manage keys" },
-  { title: "Wallet & Billing", href: "/wallet", description: "Balance, top-ups, credits and transactions" },
-  { title: "Invoices", href: "/invoices", description: "View and download monthly invoices" },
+  { title: "Wallet", href: "/wallet", description: "Balance, top-ups, transactions and invoices" },
   { title: "Settings", href: "/settings", description: "Preferences, theme and BYOK credentials" },
 ]
 
@@ -29,14 +28,14 @@ const administration: ScopeItem[] = [
   { title: "Margins & Reports", href: "/admin/reports", description: "Revenue, provider costs and margins" },
   { title: "Refunds & Credits", href: "/admin/refunds", description: "Refund requests and credit adjustments" },
   { title: "Reconciliation", href: "/admin/reconciliation", description: "Internal billing vs provider costs" },
-  { title: "Providers", href: "/providers", description: "Supported providers and their status" },
-  { title: "Organizations", href: "/organizations", description: "Organization details and settings" },
+  { title: "Providers", href: "/admin/providers", description: "Supported providers and their status" },
+  { title: "Organizations", href: "/admin/organizations", description: "Organization details and settings" },
   { title: "Audit Logs", href: "/admin/audit-logs", description: "History of administrative activity" },
 ]
 
-function ScopeGroup({ title, caption, icon, items, className }: { title: string; caption: string; icon: LucideIcon; items: ScopeItem[]; className?: string }) {
+function ScopeGroup({ title, caption, icon, items, columns, className }: { title: string; caption: string; icon: LucideIcon; items: ScopeItem[]; columns: 3 | 4; className?: string }) {
   return (
-    <section aria-label={title} className={cn("min-w-0 rounded-2xl border bg-card p-4 shadow-soft sm:p-5", className)}>
+    <section aria-label={title} className={cn("min-w-0 rounded-lg border bg-card p-4 shadow-soft sm:p-5", className)}>
       <header className="mb-3 flex items-center gap-3">
         <IconTile icon={icon} tone={title === "Administration" ? "solid" : "navy"} />
         <div className="min-w-0">
@@ -44,10 +43,10 @@ function ScopeGroup({ title, caption, icon, items, className }: { title: string;
           <p className="text-xs text-muted-foreground">{caption}</p>
         </div>
       </header>
-      <ul className="grid gap-1 sm:grid-cols-2">
+      <ul className={cn("grid gap-1 sm:grid-cols-2", columns === 3 ? "xl:grid-cols-3" : "xl:grid-cols-4")}>
         {items.map((item) => (
           <li key={item.href} className="min-w-0">
-            <Link href={item.href} className="group flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-surface focus-visible:bg-surface">
+            <Link href={item.href} className="group flex items-start gap-3 rounded-lg p-2.5 transition-colors hover:bg-surface focus-visible:bg-surface">
               <IconTile icon={iconFor(item.href)} tone={toneFor(item.href)} size="sm" className="mt-0.5" />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1 text-sm font-medium">
@@ -64,20 +63,24 @@ function ScopeGroup({ title, caption, icon, items, className }: { title: string;
   )
 }
 
-/** Overview section that states what Peafox covers, split into user workspace and administration. */
-export function PlatformScope({ showAdmin = true }: { showAdmin?: boolean }) {
+/** Overview section listing what each dashboard covers: the user workspace or the admin console. */
+export function PlatformScope({ scope }: { scope: "user" | "admin" }) {
+  const admin = scope === "admin"
   return (
     <section aria-labelledby="platform-scope-heading" className="space-y-3">
       <div>
         <h2 id="platform-scope-heading" className="text-base font-semibold tracking-tight">
           Platform Scope
         </h2>
-        <p className="text-sm text-muted-foreground">Everything Peafox covers — discover models, manage access, monitor usage, handle billing and administer the platform.</p>
+        <p className="text-sm text-muted-foreground">
+          {admin ? "Everything operators manage — pricing, margins, refunds, reconciliation, providers, organizations and audit history." : "Everything in your workspace — discover models, manage access, monitor usage and handle billing."}
+        </p>
       </div>
-      <div className={cn("grid gap-4", showAdmin && "xl:grid-cols-2")}>
-        <ScopeGroup title="User Workspace" caption="For developers and teams using AI models" icon={LayoutGrid} items={workspace} />
-        {showAdmin && <ScopeGroup title="Administration" caption="For platform operators and finance" icon={ShieldCheck} items={administration} />}
-      </div>
+      {admin ? (
+        <ScopeGroup title="Administration" caption="For platform operators and finance" icon={ShieldCheck} items={administration} columns={4} />
+      ) : (
+        <ScopeGroup title="User Workspace" caption="For developers and teams using AI models" icon={LayoutGrid} items={workspace} columns={3} />
+      )}
     </section>
   )
 }

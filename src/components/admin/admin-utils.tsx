@@ -27,7 +27,7 @@ export function downloadCsv(filename: string, rows: Record<string, string | numb
 export function FilterSelect({ value, onChange, options, label, className }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; label: string; className?: string }) {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label={label} className={cn("h-9 w-full rounded-xl sm:w-40", className)}>
+      <SelectTrigger aria-label={label} className={cn("h-9 w-full rounded-lg sm:w-40", className)}>
         <SelectValue placeholder={label} />
       </SelectTrigger>
       <SelectContent>

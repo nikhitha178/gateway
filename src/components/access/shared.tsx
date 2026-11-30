@@ -109,7 +109,7 @@ export function ModelMultiSelect({ id, value, onChange, invalid, allowedIds }: {
             data-invalid={invalid || undefined}
             aria-expanded={open}
             aria-haspopup="listbox"
-            className="flex h-11 w-full items-center justify-between gap-2 rounded-xl border bg-background px-3.5 text-left text-[15px] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[invalid]:border-destructive"
+            className="flex h-11 w-full items-center justify-between gap-2 rounded-lg border bg-background px-3.5 text-left text-[15px] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[invalid]:border-destructive"
           >
             <span className={cn("truncate", !value.length && "text-muted-foreground")}>{value.length ? `${value.length} model${value.length === 1 ? "" : "s"} selected` : "Select models…"}</span>
             <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
@@ -155,7 +155,7 @@ export function ModelMultiSelect({ id, value, onChange, invalid, allowedIds }: {
 /** Small labelled stat used in sheets. */
 export function MiniStat({ label, value, className }: { label: string; value: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("min-w-0 rounded-2xl bg-surface p-3", className)}>
+    <div className={cn("min-w-0 rounded-lg bg-surface p-3", className)}>
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="mt-1 truncate font-semibold tracking-tight tabular">{value}</div>
     </div>

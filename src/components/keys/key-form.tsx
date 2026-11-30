@@ -114,7 +114,7 @@ export function KeyFormFields({ v, set, errors, idPrefix, showEnvironment = true
         <div className="space-y-2">
           <Label htmlFor={fid("owner")} className="text-[13px]">Owner</Label>
           <Select value={v.owner} onValueChange={(owner) => set({ owner })}>
-            <SelectTrigger id={fid("owner")} aria-invalid={!!errors.owner} className="h-11 w-full rounded-xl"><SelectValue placeholder="Choose owner" /></SelectTrigger>
+            <SelectTrigger id={fid("owner")} aria-invalid={!!errors.owner} className="h-11 w-full rounded-lg"><SelectValue placeholder="Choose owner" /></SelectTrigger>
             <SelectContent>
               {members.items.filter((m) => m.status === "active").map((m) => (
                 <SelectItem key={m.id} value={m.name}>{m.name}</SelectItem>
@@ -126,7 +126,7 @@ export function KeyFormFields({ v, set, errors, idPrefix, showEnvironment = true
         <div className="space-y-2">
           <Label htmlFor={fid("team")} className="text-[13px]">Team</Label>
           <Select value={v.teamId} onValueChange={(teamId) => set({ teamId })}>
-            <SelectTrigger id={fid("team")} className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger>
+            <SelectTrigger id={fid("team")} className="h-11 w-full rounded-lg"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="none">No team</SelectItem>
               {teams.items.map((t) => (
@@ -153,7 +153,7 @@ export function KeyFormFields({ v, set, errors, idPrefix, showEnvironment = true
           {PERMISSIONS.map((p) => {
             const on = v.permissions.includes(p.id)
             return (
-              <label key={p.id} className={cn("flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors", on ? "border-navy/40 bg-icon-navy-bg/60" : "hover:bg-surface")}>
+              <label key={p.id} className={cn("flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors", on ? "border-navy/40 bg-icon-navy-bg/60" : "hover:bg-surface")}>
                 <Checkbox checked={on} onCheckedChange={(c) => set({ permissions: c ? [...v.permissions, p.id] : v.permissions.filter((x) => x !== p.id) })} className="mt-0.5" />
                 <span className="min-w-0">
                   <span className="block text-sm font-medium">{p.label}</span>
@@ -177,7 +177,7 @@ export function KeyFormFields({ v, set, errors, idPrefix, showEnvironment = true
           <legend className="text-[13px] font-medium">Environment</legend>
           <RadioGroup value={v.environment} onValueChange={(e) => set({ environment: e as VirtualKey["environment"] })} className="grid gap-2 sm:grid-cols-3">
             {ENVS.map((e) => (
-              <Label key={e.id} htmlFor={fid(`env-${e.id}`)} className={cn("flex cursor-pointer items-center gap-2.5 rounded-xl border p-3 font-normal transition-colors", v.environment === e.id ? "border-navy/40 bg-icon-navy-bg/60" : "hover:bg-surface")}>
+              <Label key={e.id} htmlFor={fid(`env-${e.id}`)} className={cn("flex cursor-pointer items-center gap-2.5 rounded-lg border p-3 font-normal transition-colors", v.environment === e.id ? "border-navy/40 bg-icon-navy-bg/60" : "hover:bg-surface")}>
                 <RadioGroupItem id={fid(`env-${e.id}`)} value={e.id} />
                 <e.icon className="size-4 text-icon-navy" strokeWidth={1.75} aria-hidden />
                 <span className="min-w-0">
@@ -194,7 +194,7 @@ export function KeyFormFields({ v, set, errors, idPrefix, showEnvironment = true
         <div className="space-y-2">
           <Label htmlFor={fid("expiry")} className="text-[13px]">Expiration</Label>
           <Select value={v.expiry} onValueChange={(expiry) => set({ expiry })}>
-            <SelectTrigger id={fid("expiry")} className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger>
+            <SelectTrigger id={fid("expiry")} className="h-11 w-full rounded-lg"><SelectValue /></SelectTrigger>
             <SelectContent>
               {EXPIRY_OPTIONS.map((o) => (
                 <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>

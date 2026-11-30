@@ -106,7 +106,7 @@ export function TopUpDialog({ open, onOpenChange, methods }: { open: boolean; on
                   onBlur={() => setTouched(true)}
                   aria-invalid={touched && !valid}
                   aria-describedby="topup-amount-msg"
-                  className="h-11 rounded-xl pl-7 text-[15px] tabular"
+                  className="h-11 rounded-lg pl-7 text-[15px] tabular"
                 />
               </div>
               <p id="topup-amount-msg" className={cn("text-[13px]", touched && error ? "text-danger" : "text-muted-foreground")} role={touched && error ? "alert" : undefined}>
@@ -122,7 +122,7 @@ export function TopUpDialog({ open, onOpenChange, methods }: { open: boolean; on
                 <Label
                   key={m.id}
                   htmlFor={`pm-${m.id}`}
-                  className={cn("flex cursor-pointer items-center gap-3 rounded-xl border p-3 font-normal transition-colors hover:bg-surface", method === m.id && "border-navy bg-navy-soft/50")}
+                  className={cn("flex cursor-pointer items-center gap-3 rounded-lg border p-3 font-normal transition-colors hover:bg-surface", method === m.id && "border-navy bg-navy-soft/50")}
                 >
                   <RadioGroupItem id={`pm-${m.id}`} value={m.id} />
                   <span className="grid size-8 place-items-center rounded-lg bg-surface text-muted-foreground">
@@ -137,13 +137,13 @@ export function TopUpDialog({ open, onOpenChange, methods }: { open: boolean; on
             </RadioGroup>
           </fieldset>
 
-          <div className="space-y-2 rounded-xl bg-surface p-4 text-sm">
+          <div className="space-y-2 rounded-lg bg-surface p-4 text-sm">
             <div className="flex justify-between"><span className="text-muted-foreground">Top-up amount</span><span className="tabular">{valid ? usd(value) : "—"}</span></div>
             <div className="flex justify-between"><span className="text-muted-foreground">Processing fee</span><span className="tabular">{usd(0)}</span></div>
             <div className="flex justify-between border-t pt-2 font-medium"><span>New balance</span><span className="tabular">{valid ? usd(balance + value) : usd(balance)}</span></div>
           </div>
 
-          <p className="flex items-start gap-2 rounded-xl border border-dashed p-3 text-xs text-muted-foreground">
+          <p className="flex items-start gap-2 rounded-lg border border-dashed p-3 text-xs text-muted-foreground">
             <Info className="mt-0.5 size-3.5 shrink-0" />
             Simulated payment — no charge is made and no card details are processed.
           </p>

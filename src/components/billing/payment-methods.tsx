@@ -118,7 +118,7 @@ export function PaymentMethods({ cards, setCards }: { cards: Card[]; setCards: R
       ) : (
         <ul className="space-y-2">
           {cards.map((c) => (
-            <li key={c.id} className="flex flex-wrap items-center gap-3 rounded-xl border p-3">
+            <li key={c.id} className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
               <span className="grid size-10 place-items-center rounded-lg bg-navy-soft text-navy">
                 <CreditCard className="size-4" />
               </span>

@@ -28,7 +28,7 @@ export function StatCard({
 }) {
   const positive = delta !== undefined && (invertDelta ? delta < 0 : delta >= 0)
   return (
-    <div className={cn("group flex min-w-0 flex-col gap-3 rounded-2xl border bg-card p-5 shadow-soft transition-shadow hover:shadow-lift", className)}>
+    <div className={cn("group flex min-w-0 flex-col gap-3 rounded-lg border bg-card p-5 shadow-soft transition-shadow hover:shadow-lift", className)}>
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-medium text-muted-foreground">{label}</span>
         {icon && <IconTile icon={icon} tone={tone} />}

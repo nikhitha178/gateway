@@ -82,7 +82,7 @@ export default function PricingPage() {
       </div>
 
       {dirtyIds.length > 0 && (
-        <div role="status" className="sticky bottom-4 z-20 mx-auto flex max-w-2xl flex-col items-center gap-3 rounded-2xl border bg-elevated p-3 pl-5 shadow-lift sm:flex-row">
+        <div role="status" className="sticky bottom-4 z-20 mx-auto flex max-w-2xl flex-col items-center gap-3 rounded-lg border bg-elevated p-3 pl-5 shadow-lift sm:flex-row">
           <span className="flex-1 text-sm">
             <span className="font-medium">Unsaved changes</span>{" "}
             <span className="text-muted-foreground">— {dirtyIds.length} model{dirtyIds.length > 1 ? "s" : ""} with modified markup</span>
@@ -233,7 +233,7 @@ function EditMarkupDialog({ name, baseIn, baseOut, initial, onSave, onCancel }: 
         <div className="space-y-4">
           <Slider value={[Math.max(-50, Math.min(60, v))]} min={-50} max={60} step={0.5} onValueChange={([x]) => setValue(String(x))} aria-label="Markup percent" />
           <FormField id="markup-input" label="Markup (%)" type="number" step="0.1" value={value} onChange={(e) => setValue(e.target.value)} error={error} />
-          <dl className="grid grid-cols-3 gap-3 rounded-xl bg-surface p-4 text-sm">
+          <dl className="grid grid-cols-3 gap-3 rounded-lg bg-surface p-4 text-sm">
             <div>
               <dt className="text-xs text-muted-foreground">Input / 1M</dt>
               <dd className="font-medium tabular">{usd(priceWith(baseIn, v))}</dd>
@@ -271,7 +271,7 @@ function ProviderPricing({ draft, setDraft }: { draft: MarkupMap; setDraft: Reac
         const ms = models.filter((m) => m.providerId === p.id)
         const cost = ms.reduce((s, m) => s + m.baseInput, 0) / Math.max(1, ms.length)
         return (
-          <section key={p.id} className="min-w-0 space-y-4 rounded-2xl border bg-card p-5 shadow-soft">
+          <section key={p.id} className="min-w-0 space-y-4 rounded-lg border bg-card p-5 shadow-soft">
             <div className="flex items-center gap-3">
               <ProviderAvatar providerId={p.id} />
               <div className="min-w-0 flex-1">
@@ -450,7 +450,7 @@ function AddRuleDialog({ onAdd, onCancel }: { onAdd: (r: MarkupRule) => void; on
                 setTarget(v === "global" ? "All models" : "")
               }}
             >
-              <SelectTrigger id="rule-scope" className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="rule-scope" className="h-11 w-full rounded-lg"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {(Object.keys(scopeLabels) as MarkupRule["scope"][]).map((s) => (
                   <SelectItem key={s} value={s}>{scopeLabels[s]}</SelectItem>
@@ -461,7 +461,7 @@ function AddRuleDialog({ onAdd, onCancel }: { onAdd: (r: MarkupRule) => void; on
           <div className="space-y-2">
             <Label htmlFor="rule-target" className="text-[13px]">Target</Label>
             <Select value={target} onValueChange={setTarget}>
-              <SelectTrigger id="rule-target" aria-invalid={submitted && !!errors.target} className="h-11 w-full rounded-xl"><SelectValue placeholder="Select…" /></SelectTrigger>
+              <SelectTrigger id="rule-target" aria-invalid={submitted && !!errors.target} className="h-11 w-full rounded-lg"><SelectValue placeholder="Select…" /></SelectTrigger>
               <SelectContent>
                 {targetsFor(scope).map((t) => (
                   <SelectItem key={t} value={t}>{t}</SelectItem>
@@ -607,7 +607,7 @@ function PricePreview({ markups }: { markups: MarkupMap }) {
   const converted = new Intl.NumberFormat("en-US", { style: "currency", currency }).format(price * rate)
 
   return (
-    <aside className="h-fit min-w-0 space-y-5 rounded-2xl border bg-card p-6 shadow-soft xl:sticky xl:top-24">
+    <aside className="h-fit min-w-0 space-y-5 rounded-lg border bg-card p-6 shadow-soft xl:sticky xl:top-24">
       <div className="flex items-center gap-2">
         <span className="grid size-8 place-items-center rounded-lg bg-navy-soft text-navy"><Calculator className="size-4" /></span>
         <div>
@@ -618,7 +618,7 @@ function PricePreview({ markups }: { markups: MarkupMap }) {
       <div className="space-y-2">
         <Label htmlFor="pp-model" className="text-[13px]">Model</Label>
         <Select value={modelId} onValueChange={setModelId}>
-          <SelectTrigger id="pp-model" className="h-10 w-full rounded-xl"><SelectValue /></SelectTrigger>
+          <SelectTrigger id="pp-model" className="h-10 w-full rounded-lg"><SelectValue /></SelectTrigger>
           <SelectContent>
             {models.map((x) => (
               <SelectItem key={x.id} value={x.id}>{x.name}</SelectItem>
@@ -629,17 +629,17 @@ function PricePreview({ markups }: { markups: MarkupMap }) {
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
           <Label htmlFor="pp-in" className="text-[13px]">Input tokens</Label>
-          <Input id="pp-in" type="number" min={0} value={tin} onChange={(e) => setTin(e.target.value)} className="h-10 rounded-xl" />
+          <Input id="pp-in" type="number" min={0} value={tin} onChange={(e) => setTin(e.target.value)} className="h-10 rounded-lg" />
         </div>
         <div className="space-y-2">
           <Label htmlFor="pp-out" className="text-[13px]">Output tokens</Label>
-          <Input id="pp-out" type="number" min={0} value={tout} onChange={(e) => setTout(e.target.value)} className="h-10 rounded-xl" />
+          <Input id="pp-out" type="number" min={0} value={tout} onChange={(e) => setTout(e.target.value)} className="h-10 rounded-lg" />
         </div>
       </div>
       <div className="space-y-2">
         <Label htmlFor="pp-cur" className="text-[13px]">Currency</Label>
         <Select value={currency} onValueChange={setCurrency}>
-          <SelectTrigger id="pp-cur" className="h-10 w-full rounded-xl"><SelectValue /></SelectTrigger>
+          <SelectTrigger id="pp-cur" className="h-10 w-full rounded-lg"><SelectValue /></SelectTrigger>
           <SelectContent>
             {["USD", ...seedRates.map((r) => r.code)].map((c) => (
               <SelectItem key={c} value={c}>{c}</SelectItem>
@@ -647,13 +647,13 @@ function PricePreview({ markups }: { markups: MarkupMap }) {
           </SelectContent>
         </Select>
       </div>
-      <dl className="divide-y rounded-xl bg-surface px-4 text-sm">
+      <dl className="divide-y rounded-lg bg-surface px-4 text-sm">
         <div className="flex justify-between py-2.5"><dt className="text-muted-foreground">Provider cost</dt><dd className="tabular">{usd(cost, 4)}</dd></div>
         <div className="flex justify-between py-2.5"><dt className="text-muted-foreground">Markup</dt><dd className="tabular">{markup > 0 ? "+" : ""}{pct(markup)} · {usd(price - cost, 4)}</dd></div>
         <div className="flex justify-between py-2.5"><dt className="text-muted-foreground">Customer price</dt><dd className="font-semibold tabular">{usd(price, 4)}</dd></div>
         <div className="flex justify-between py-2.5"><dt className="text-muted-foreground">Margin</dt><dd><StatusBadge tone={marginTone(marginOf(markup))} dot={false}>{pct(marginOf(markup))}</StatusBadge></dd></div>
       </dl>
-      <div className="rounded-xl border p-4">
+      <div className="rounded-lg border p-4">
         <div className="text-xs text-muted-foreground">Billed to customer ({currency})</div>
         <div className="mt-1 text-2xl font-semibold tracking-tight tabular">{converted}</div>
         <div className="mt-1 text-xs text-muted-foreground">{num(inN)} in · {num(outN)} out{currency !== "USD" && ` · 1 USD = ${rate} ${currency}`}</div>

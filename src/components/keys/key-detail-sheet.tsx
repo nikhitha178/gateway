@@ -90,7 +90,7 @@ export function KeyDetailSheet({ k, onClose, onEdit, onRotate, onRevoke }: { k: 
                   </Tabs>
                 </div>
                 {data.t30.requests === 0 ? (
-                  <p className="rounded-xl bg-surface px-4 py-8 text-center text-sm text-muted-foreground">No traffic recorded for this key yet.</p>
+                  <p className="rounded-lg bg-surface px-4 py-8 text-center text-sm text-muted-foreground">No traffic recorded for this key yet.</p>
                 ) : (
                   <AreaTrend data={data.series} xKey="date" height={200} series={[{ key: metric, label: metric === "cost" ? "Spend" : "Requests" }]} format={metric === "cost" ? (v) => usd(v, 0) : (v) => compact(v)} label={`${k.name} ${metric} over the last 30 days`} />
                 )}
@@ -140,7 +140,7 @@ export function KeyDetailSheet({ k, onClose, onEdit, onRotate, onRevoke }: { k: 
                 {data.logs.length === 0 ? (
                   <p className="text-sm text-muted-foreground">No recent requests in the log sample.</p>
                 ) : (
-                  <ul className="divide-y rounded-2xl border">
+                  <ul className="divide-y rounded-lg border">
                     {data.logs.map((l) => (
                       <li key={l.id} className="flex items-center gap-3 px-3 py-2.5 text-sm">
                         <StatusBadge status={String(l.status)}>{l.status}</StatusBadge>

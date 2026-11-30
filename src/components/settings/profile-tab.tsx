@@ -40,7 +40,7 @@ export function ProfileTab() {
       <SectionCard title="Your profile" icon={UserRound} tone="navy" description={`How you appear to other members of ${org.name}.`}>
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
           <div className="flex shrink-0 flex-col items-center gap-2">
-            <span className="grid size-20 place-items-center rounded-3xl bg-[#172B4D] text-2xl font-semibold text-white ring-4 ring-gold/25 dark:bg-icon-navy-bg dark:text-icon-navy" aria-hidden>
+            <span className="grid size-20 place-items-center rounded-lg bg-[#172B4D] text-2xl font-semibold text-white ring-4 ring-gold/25 dark:bg-icon-navy-bg dark:text-icon-navy" aria-hidden>
               {initials(form.name || "?")}
             </span>
             <span className="text-xs text-muted-foreground">Initials avatar</span>
@@ -52,7 +52,7 @@ export function ProfileTab() {
             <div className="space-y-2">
               <Label htmlFor="p-tz" className="text-[13px] font-medium">Timezone</Label>
               <Select value={form.tz} onValueChange={(v) => setForm({ ...form, tz: v })}>
-                <SelectTrigger id="p-tz" className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger>
+                <SelectTrigger id="p-tz" className="h-11 w-full rounded-lg"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {TIMEZONES.map((t) => <SelectItem key={t} value={t}>{t.replace("_", " ")}</SelectItem>)}
                 </SelectContent>

@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils"
 
 export function Panel({ title, description, action, children, className, icon, tone = "navy" }: { title: string; description?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode; className?: string; icon?: LucideIcon; tone?: IconTone }) {
   return (
-    <section className={cn("flex min-w-0 flex-col rounded-2xl border bg-card shadow-soft", className)}>
+    <section className={cn("flex min-w-0 flex-col rounded-lg border bg-card shadow-soft", className)}>
       <header className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           {icon && <IconTile icon={icon} tone={tone} />}
@@ -49,7 +49,7 @@ const todayLabel = new Date(NOW).toLocaleDateString("en-US", { weekday: "long", 
 
 export function WelcomeHeader({ firstName, orgName, available, totalProviders }: { firstName: string; orgName: string; available: number; totalProviders: number }) {
   return (
-    <section className="flex flex-col gap-5 rounded-3xl border bg-card px-6 py-6 shadow-soft sm:px-8 lg:flex-row lg:items-center lg:justify-between">
+    <section className="flex flex-col gap-5 rounded-lg border bg-card px-6 py-6 shadow-soft sm:px-8 lg:flex-row lg:items-center lg:justify-between">
       <div className="min-w-0 space-y-2">
         <p className="inline-flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
           <CalendarDays className="size-4 text-icon-navy" strokeWidth={ICON_STROKE} aria-hidden />
@@ -58,7 +58,7 @@ export function WelcomeHeader({ firstName, orgName, available, totalProviders }:
         <h2 className="text-2xl leading-tight font-semibold tracking-[-0.02em] sm:text-[28px]">Good morning, {firstName}.</h2>
         <p className="text-[15px] text-muted-foreground">
           Here’s how <span className="font-medium text-foreground">{orgName}</span> is using AI across every provider.{" "}
-          <Link href="/providers" className="inline-flex items-center gap-1 whitespace-nowrap text-foreground underline-offset-4 hover:underline">
+          <Link href="/marketplace" className="inline-flex items-center gap-1 whitespace-nowrap text-foreground underline-offset-4 hover:underline">
             <Server className="size-3.5 text-icon-navy" strokeWidth={ICON_STROKE} aria-hidden />
             {available} of {totalProviders} providers available
           </Link>{" "}
@@ -66,17 +66,17 @@ export function WelcomeHeader({ firstName, orgName, available, totalProviders }:
         </p>
       </div>
       <nav aria-label="Quick actions" className="flex flex-wrap gap-2 lg:shrink-0">
-        <Button asChild variant="outline" className="rounded-xl">
+        <Button asChild variant="outline" className="rounded-lg">
           <Link href="/marketplace">
             <Sparkles className="text-icon-gold" strokeWidth={ICON_STROKE} /> Explore models
           </Link>
         </Button>
-        <Button asChild variant="outline" className="rounded-xl">
+        <Button asChild variant="outline" className="rounded-lg">
           <Link href="/api-keys">
             <KeyRound strokeWidth={ICON_STROKE} /> Create API key
           </Link>
         </Button>
-        <Button asChild className="rounded-xl">
+        <Button asChild className="rounded-lg">
           <Link href="/wallet">
             <Plus strokeWidth={ICON_STROKE} /> Top up
           </Link>
@@ -92,7 +92,7 @@ export function WalletFeature({ balance, runwayDays, unsettled, spendSeries, cla
   const negative = balance < 0
   const low = balance < 500
   return (
-    <section className={cn("feature-card flex min-w-0 flex-col rounded-3xl p-6", className)}>
+    <section className={cn("feature-card flex min-w-0 flex-col rounded-lg p-6", className)}>
       <div className="relative flex items-center justify-between gap-3">
         <span className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
           <IconTile icon={Wallet} tone="gold" />
@@ -117,14 +117,14 @@ export function WalletFeature({ balance, runwayDays, unsettled, spendSeries, cla
       </div>
 
       {low && (
-        <div role="status" className="relative mt-4 flex items-start gap-2 rounded-xl bg-warning-soft px-3 py-2 text-[13px] text-warning">
+        <div role="status" className="relative mt-4 flex items-start gap-2 rounded-lg bg-warning-soft px-3 py-2 text-[13px] text-warning">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" strokeWidth={ICON_STROKE} aria-hidden />
           Balance is running low. Top up to avoid interrupted requests.
         </div>
       )}
 
       <div className="relative mt-auto pt-5">
-        <Button asChild className="h-10 w-full rounded-xl bg-[#172B4D] text-white hover:bg-[#1f3a66] dark:bg-[#D6A94D] dark:text-[#1D1D1F] dark:hover:bg-[#D6A94D]/90 [&_svg]:!text-[#D6A94D] dark:[&_svg]:!text-[#1D1D1F]">
+        <Button asChild className="h-10 w-full rounded-lg bg-[#172B4D] text-white hover:bg-[#1f3a66] dark:bg-[#D6A94D] dark:text-[#1D1D1F] dark:hover:bg-[#D6A94D]/90 [&_svg]:!text-[#D6A94D] dark:[&_svg]:!text-[#1D1D1F]">
           <Link href="/wallet">
             <Plus strokeWidth={ICON_STROKE} /> Top up wallet
           </Link>
@@ -161,7 +161,7 @@ export function HeadlineMetric({ label, value, icon, tone = "navy", delta, inver
       )}
     </>
   )
-  const cls = cn("group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-card p-5 shadow-soft sm:p-6", href && "transition-all hover:-translate-y-0.5 hover:shadow-lift", className)
+  const cls = cn("group relative flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card p-5 shadow-soft sm:p-6", href && "transition-all hover:-translate-y-0.5 hover:shadow-lift", className)
   return href ? (
     <Link href={href} className={cls}>
       {body}
@@ -184,7 +184,7 @@ export function CompactStat({ label, value, icon, tone = "navy", foot, href }: {
       </div>
     </>
   )
-  const cls = "flex min-w-0 items-center gap-3 rounded-2xl border bg-card px-4 py-3.5"
+  const cls = "flex min-w-0 items-center gap-3 rounded-lg border bg-card px-4 py-3.5"
   return href ? (
     <Link href={href} className={cn(cls, "transition-colors hover:bg-surface/60")}>
       {body}

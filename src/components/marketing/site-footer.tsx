@@ -3,8 +3,8 @@ import { Logo } from "@/components/brand/logo"
 
 const cols: { title: string; links: { l: string; h: string }[] }[] = [
   { title: "Product", links: [{ l: "Home", h: "/" }, { l: "AI Marketplace", h: "/marketplace" }, { l: "Dashboard", h: "/dashboard" }] },
-  { title: "Workspace", links: [{ l: "Usage Analytics", h: "/usage" }, { l: "API Keys", h: "/api-keys" }, { l: "Wallet", h: "/wallet" }, { l: "Invoices", h: "/invoices" }] },
-  { title: "Get started", links: [{ l: "Get started", h: "/sign-up" }, { l: "Sign in", h: "/sign-in" }, { l: "Onboarding tour", h: "/onboarding" }] },
+  { title: "Workspace", links: [{ l: "Usage Analytics", h: "/usage" }, { l: "API Keys", h: "/api-keys" }, { l: "Wallet", h: "/wallet" }] },
+  { title: "Get started", links: [{ l: "Get started", h: "/sign-up" }, { l: "Sign in", h: "/sign-in" }] },
 ]
 
 export function SiteFooter() {

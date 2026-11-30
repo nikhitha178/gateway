@@ -41,7 +41,7 @@ const planTone: Record<Org["plan"], Tone> = { Enterprise: "navy", Growth: "gold"
 function FilterSelect({ value, onChange, options, label }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; label: string }) {
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label={label} className="h-9 w-full rounded-xl sm:w-36"><SelectValue /></SelectTrigger>
+      <SelectTrigger aria-label={label} className="h-9 w-full rounded-lg sm:w-36"><SelectValue /></SelectTrigger>
       <SelectContent>
         {options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
       </SelectContent>
@@ -51,7 +51,7 @@ function FilterSelect({ value, onChange, options, label }: { value: string; onCh
 
 export default function OrganizationsPage() {
   // Platform-level demo edits (plan, status, credits) are kept on this page.
-  // Organization edits go to shared app state so /organizations/[id] and the org switcher see them.
+  // Organization edits go to shared app state so /admin/organizations/[id] and the org switcher see them.
   const { orgs, updateOrg, audit, auditLog } = useAppState()
   const [openId, setOpenId] = React.useState<string | null>(null)
   const [q, setQ] = React.useState("")
@@ -126,7 +126,7 @@ export default function OrganizationsPage() {
                     <Td className="text-muted-foreground">{dateFmt(o.created)}</Td>
                     <Td align="right">
                       <Button variant="ghost" size="sm" asChild onClick={(e) => e.stopPropagation()}>
-                        <Link href={`/organizations/${o.id}`}>Open <ArrowUpRight /></Link>
+                        <Link href={`/admin/organizations/${o.id}`}>Open <ArrowUpRight /></Link>
                       </Button>
                     </Td>
                   </Tr>
@@ -185,7 +185,7 @@ function OrgSheet({ org, activity, onClose, onPlan, onStatus, onCredit }: { org:
           <>
             <SheetHeader className="border-b p-6">
               <div className="flex items-center gap-3">
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-icon-gold-bg text-sm font-semibold text-icon-gold">{initials(org.name)}</span>
+                <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-icon-gold-bg text-sm font-semibold text-icon-gold">{initials(org.name)}</span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <SheetTitle>{org.name}</SheetTitle>
@@ -195,7 +195,7 @@ function OrgSheet({ org, activity, onClose, onPlan, onStatus, onCredit }: { org:
                 </div>
               </div>
               <Button asChild size="sm" variant="outline" className="mt-4 w-fit">
-                <Link href={`/organizations/${org.id}`}>Open organization <ArrowUpRight /></Link>
+                <Link href={`/admin/organizations/${org.id}`}>Open organization <ArrowUpRight /></Link>
               </Button>
             </SheetHeader>
             <div className="space-y-8 p-6">
@@ -214,7 +214,7 @@ function OrgSheet({ org, activity, onClose, onPlan, onStatus, onCredit }: { org:
               <div className="space-y-2">
                 <Label htmlFor="org-plan" className="text-[13px]">Plan</Label>
                 <Select value={org.plan} onValueChange={(v) => onPlan(v as Org["plan"])}>
-                  <SelectTrigger id="org-plan" className="h-10 w-full rounded-xl"><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="org-plan" className="h-10 w-full rounded-lg"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {(["Starter", "Growth", "Enterprise"] as const).map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
                   </SelectContent>

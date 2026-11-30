@@ -1,12 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { AlertTriangle, ArrowDownLeft, BellRing, CalendarClock, CheckCircle2, Clock, Flame, Gift, Plus, RefreshCcw, RotateCcw, Scale, TrendingUp, Wallet } from "lucide-react"
+import { AlertTriangle, ArrowDownLeft, ReceiptText, BellRing, CalendarClock, CheckCircle2, Clock, Flame, Gift, Plus, RefreshCcw, RotateCcw, Scale, TrendingUp, Wallet } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { PageHeader } from "@/components/shared/page-header"
 import { SectionCard } from "@/components/shared/section-card"
 import { StatCard } from "@/components/shared/stat-card"
@@ -18,6 +19,7 @@ import { PaymentMethods, type Card } from "@/components/billing/payment-methods"
 import { ledgerSummary } from "@/components/billing/ledger"
 import { TransactionHistory } from "@/components/billing/transaction-history"
 import { BalanceTrend } from "@/components/billing/balance-trend"
+import { InvoicesPanel } from "@/components/billing/invoices-panel"
 import { useAppState } from "@/providers/app-state"
 import { paymentMethods } from "@/lib/mock-data"
 import { dailySeries, filterFacts, totals } from "@/lib/analytics"
@@ -40,6 +42,20 @@ export default function WalletPage() {
   const [autoErr, setAutoErr] = React.useState<Record<string, string>>({})
   const [alerts, setAlerts] = React.useState({ enabled: true, threshold: "250" })
   const [alertErr, setAlertErr] = React.useState("")
+  const [tab, setTab] = React.useState<"overview" | "invoices">("overview")
+
+  // Deep link: /wallet?tab=invoices (also where the old /invoices URL redirects)
+  React.useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("tab") === "invoices") setTab("invoices")
+  }, [])
+
+  const onTab = (v: string) => {
+    setTab(v as "overview" | "invoices")
+    const url = new URL(window.location.href)
+    if (v === "invoices") url.searchParams.set("tab", "invoices")
+    else url.searchParams.delete("tab")
+    window.history.replaceState(null, "", url)
+  }
 
   const isDemoOrg = org.id === CURRENT_ORG_ID
   const s = ledgerSummary(transactions)
@@ -82,7 +98,7 @@ export default function WalletPage() {
     <div className="space-y-8">
       <PageHeader
         title="Wallet"
-        description={`Prepaid balance for ${org.name}. Usage is metered continuously and settled against the wallet nightly. Payments are simulated.`}
+        description={`Prepaid balance, transactions and invoices for ${org.name}. Usage is metered continuously and settled against the wallet nightly. Payments are simulated.`}
         actions={
           <>
             <Button onClick={() => setTopUpOpen(true)}>
@@ -92,9 +108,24 @@ export default function WalletPage() {
         }
       />
 
+      <Tabs value={tab} onValueChange={onTab} className="gap-6">
+        <TabsList className="h-10">
+          <TabsTrigger value="overview" className="px-3">
+            <Wallet /> Balance & transactions
+          </TabsTrigger>
+          <TabsTrigger value="invoices" className="px-3">
+            <ReceiptText /> Invoices
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="invoices">
+          <InvoicesPanel />
+        </TabsContent>
+
+        <TabsContent value="overview" className="space-y-8">
       <div className="grid gap-6 lg:grid-cols-5">
         {/* Balance hero */}
-        <section aria-label="Current balance" className="feature-card flex min-w-0 flex-col rounded-3xl p-6 sm:p-7 lg:col-span-3">
+        <section aria-label="Current balance" className="feature-card flex min-w-0 flex-col rounded-lg p-6 sm:p-7 lg:col-span-3">
           <div className="relative flex items-center justify-between gap-3">
             <span className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
               <IconTile icon={Wallet} tone="gold" />
@@ -135,10 +166,10 @@ export default function WalletPage() {
           {isDemoOrg && <BalanceTrend transactions={transactions} />}
 
           <div className="relative mt-auto flex flex-wrap gap-2 pt-6">
-            <Button onClick={() => setTopUpOpen(true)} className="rounded-xl bg-[#172B4D] text-white hover:bg-[#1f3a66] dark:bg-[#D6A94D] dark:text-[#1D1D1F] dark:hover:bg-[#D6A94D]/90 [&_svg]:!text-[#D6A94D] dark:[&_svg]:!text-[#1D1D1F]">
+            <Button onClick={() => setTopUpOpen(true)} className="rounded-lg bg-[#172B4D] text-white hover:bg-[#1f3a66] dark:bg-[#D6A94D] dark:text-[#1D1D1F] dark:hover:bg-[#D6A94D]/90 [&_svg]:!text-[#D6A94D] dark:[&_svg]:!text-[#1D1D1F]">
               <Plus /> Top up
             </Button>
-            <Button variant="outline" className="rounded-xl bg-card/70" onClick={() => document.getElementById("auto-recharge")?.scrollIntoView({ behavior: "smooth" })}>
+            <Button variant="outline" className="rounded-lg bg-card/70" onClick={() => document.getElementById("auto-recharge")?.scrollIntoView({ behavior: "smooth" })}>
               <RefreshCcw /> Auto-recharge
             </Button>
           </div>
@@ -173,7 +204,7 @@ export default function WalletPage() {
                   <dd className="font-semibold tabular">{usd(s.closing)}</dd>
                 </div>
               </dl>
-              <p className={cn("mt-4 flex items-start gap-2 rounded-xl p-3 text-[13px]", reconciles ? "bg-success-soft text-success" : "bg-warning-soft text-warning")}>
+              <p className={cn("mt-4 flex items-start gap-2 rounded-lg p-3 text-[13px]", reconciles ? "bg-success-soft text-success" : "bg-warning-soft text-warning")}>
                 {reconciles ? <CheckCircle2 className="mt-0.5 size-4 shrink-0" /> : <AlertTriangle className="mt-0.5 size-4 shrink-0" />}
                 {reconciles ? "Ledger matches the wallet balance to the cent." : `Ledger differs from the wallet by ${usd(Math.abs(s.closing - balance))}.`}
               </p>
@@ -247,13 +278,15 @@ export default function WalletPage() {
             </form>
           </SectionCard>
 
-          <div className="flex items-center gap-3 rounded-2xl border border-dashed px-4 py-3 text-[13px] text-muted-foreground md:col-span-2">
+          <div className="flex items-center gap-3 rounded-lg border border-dashed px-4 py-3 text-[13px] text-muted-foreground md:col-span-2">
             <IconTile icon={CalendarClock} tone="gold" />
             <p>Nothing here moves real money. Top-ups, auto-recharge and payment methods are simulated for this demo.</p>
           </div>
       </div>
 
       {isDemoOrg && <TransactionHistory />}
+        </TabsContent>
+      </Tabs>
 
       <TopUpDialog open={topUpOpen} onOpenChange={setTopUpOpen} methods={methodOptions} />
     </div>
@@ -268,7 +301,7 @@ function MoneyInput({ id, label, value, onChange, error, disabled }: { id: strin
       </Label>
       <div className="relative">
         <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground">$</span>
-        <Input id={id} inputMode="decimal" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value.replace(/[^\d.]/g, ""))} aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} className="h-10 rounded-xl pl-6 tabular" />
+        <Input id={id} inputMode="decimal" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value.replace(/[^\d.]/g, ""))} aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} className="h-10 rounded-lg pl-6 tabular" />
       </div>
       {error && (
         <p id={`${id}-err`} role="alert" className="text-xs text-danger">

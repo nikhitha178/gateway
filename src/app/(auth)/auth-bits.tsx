@@ -12,7 +12,7 @@ export function Divider({ children }: { children: React.ReactNode }) {
 
 export function DemoNote() {
   return (
-    <p className="flex items-start gap-2 rounded-xl bg-surface px-3 py-2.5 text-xs text-muted-foreground">
+    <p className="flex items-start gap-2 rounded-lg bg-surface px-3 py-2.5 text-xs text-muted-foreground">
       <Info className="mt-px size-3.5 shrink-0" aria-hidden />
       <span>
         <strong className="font-medium text-foreground">Demo only</strong> — no real authentication. Any valid-looking details will work.

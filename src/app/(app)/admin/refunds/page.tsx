@@ -224,7 +224,7 @@ function RefundSheet({ refund, onClose, onApprove, onReject }: { refund: Refund 
               <SheetDescription>{refund.reason}</SheetDescription>
             </SheetHeader>
             <div className="space-y-6 p-6">
-              <div className="rounded-2xl bg-surface p-5">
+              <div className="rounded-lg bg-surface p-5">
                 <div className="text-xs text-muted-foreground">Requested amount</div>
                 <div className="mt-1 text-3xl font-semibold tracking-tight tabular">{usd(refund.amount)}</div>
                 {refund.approvedAmount !== undefined && refund.approvedAmount !== refund.amount && (
@@ -244,7 +244,7 @@ function RefundSheet({ refund, onClose, onApprove, onReject }: { refund: Refund 
                 {refund.model && <DetailRow label="Model">{refund.model}</DetailRow>}
               </dl>
               {refund.notes && (
-                <div className="rounded-xl border p-4 text-sm">
+                <div className="rounded-lg border p-4 text-sm">
                   <div className="mb-1 text-xs font-medium text-muted-foreground">Internal notes</div>
                   {refund.notes}
                 </div>
@@ -267,7 +267,7 @@ function RefundSheet({ refund, onClose, onApprove, onReject }: { refund: Refund 
               {refund.status === "pending" && rejecting && (
                 <div className="space-y-2">
                   <Label htmlFor="reject-note" className="text-[13px]">Reason for rejection</Label>
-                  <Textarea id="reject-note" value={note} onChange={(e) => { setNote(e.target.value); setNoteError("") }} placeholder="Explain why this refund can’t be approved…" aria-invalid={!!noteError} aria-describedby={noteError ? "reject-note-error" : undefined} className="min-h-24 rounded-xl" autoFocus />
+                  <Textarea id="reject-note" value={note} onChange={(e) => { setNote(e.target.value); setNoteError("") }} placeholder="Explain why this refund can’t be approved…" aria-invalid={!!noteError} aria-describedby={noteError ? "reject-note-error" : undefined} className="min-h-24 rounded-lg" autoFocus />
                   {noteError && <p id="reject-note-error" role="alert" className="text-[13px] text-danger">{noteError}</p>}
                 </div>
               )}
@@ -356,7 +356,7 @@ function IssueCreditDialog({ onIssue, onCancel }: { onIssue: (c: Credit) => void
           <div className="space-y-2">
             <Label htmlFor="credit-org" className="text-[13px]">Organization</Label>
             <Select value={org} onValueChange={setOrg}>
-              <SelectTrigger id="credit-org" aria-invalid={submitted && !!errors.org} className="h-11 w-full rounded-xl"><SelectValue placeholder="Select organization…" /></SelectTrigger>
+              <SelectTrigger id="credit-org" aria-invalid={submitted && !!errors.org} className="h-11 w-full rounded-lg"><SelectValue placeholder="Select organization…" /></SelectTrigger>
               <SelectContent>
                 {orgs.map((o) => (
                   <SelectItem key={o.id} value={o.name}>{o.name}</SelectItem>

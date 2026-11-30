@@ -126,7 +126,7 @@ export default function SignUpPage() {
           {errors.terms && <p id="terms-error" role="alert" className="text-[13px] text-danger">{errors.terms}</p>}
         </div>
 
-        <Button type="submit" className="h-11 w-full rounded-xl text-[15px]" disabled={loading}>
+        <Button type="submit" className="h-11 w-full rounded-lg text-[15px]" disabled={loading}>
           {loading && <Loader2 className="animate-spin" />} {loading ? "Creating account…" : "Create account"}
         </Button>
       </form>

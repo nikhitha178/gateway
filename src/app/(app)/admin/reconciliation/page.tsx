@@ -117,7 +117,7 @@ export default function ReconciliationPage() {
       />
 
       {progress !== null && (
-        <div role="status" className="space-y-2 rounded-2xl border bg-card p-5 shadow-soft">
+        <div role="status" className="space-y-2 rounded-lg border bg-card p-5 shadow-soft">
           <div className="flex justify-between text-sm">
             <span className="font-medium">Matching ledger entries with provider invoices…</span>
             <span className="text-muted-foreground tabular">{progress}%</span>
@@ -133,7 +133,7 @@ export default function ReconciliationPage() {
         <StatCard label="Pending" value={counts("pending")} icon={Clock} tone="warning" hint="Awaiting provider invoice" />
       </div>
 
-      <dl className="grid gap-3 rounded-2xl border bg-card p-4 shadow-soft sm:grid-cols-2 xl:grid-cols-4" aria-label="Margin reconciliation">
+      <dl className="grid gap-3 rounded-lg border bg-card p-4 shadow-soft sm:grid-cols-2 xl:grid-cols-4" aria-label="Margin reconciliation">
         {[
           { k: "Customer charges", v: usd(money.customer), icon: CircleDollarSign, cls: "text-icon-navy", hint: `Ledger cost × ${1 + MARKUP} markup` },
           { k: "Provider costs (invoiced)", v: usd(money.provider), icon: Scale, cls: "text-icon-navy", hint: "Per provider invoices" },
@@ -146,7 +146,7 @@ export default function ReconciliationPage() {
             hint: `${money.actual - money.expected >= 0 ? "+" : "−"}${usd(Math.abs(money.actual - money.expected))} vs expected`,
           },
         ].map((x) => (
-          <div key={x.k} className="min-w-0 rounded-xl bg-surface/60 p-3">
+          <div key={x.k} className="min-w-0 rounded-lg bg-surface/60 p-3">
             <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <x.icon className={cn("size-3.5", x.cls)} strokeWidth={1.75} aria-hidden /> {x.k}
             </dt>
@@ -176,7 +176,7 @@ export default function ReconciliationPage() {
             {mismatches.slice(0, 6).map((r) => {
               const d = r.ledgerAmount - r.providerAmount
               return (
-                <li key={r.id} className="flex min-w-0 items-start gap-3 rounded-xl border border-danger/30 bg-danger-soft/50 p-4">
+                <li key={r.id} className="flex min-w-0 items-start gap-3 rounded-lg border border-danger/30 bg-danger-soft/50 p-4">
                   <TriangleAlert className="mt-0.5 size-4 shrink-0 text-danger" />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 text-sm font-medium">
@@ -303,11 +303,11 @@ function InvestigateSheet({ row, onClose, onResolve }: { row: ReconRow | null; o
             </SheetHeader>
             <div className="space-y-6 p-6">
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-surface p-4">
+                <div className="rounded-lg bg-surface p-4">
                   <div className="text-xs text-muted-foreground">Provider invoice</div>
                   <div className="mt-1 text-xl font-semibold tracking-tight tabular">{usd(row.providerAmount)}</div>
                 </div>
-                <div className="rounded-2xl bg-surface p-4">
+                <div className="rounded-lg bg-surface p-4">
                   <div className="text-xs text-muted-foreground">Peafox ledger</div>
                   <div className="mt-1 text-xl font-semibold tracking-tight tabular">{usd(row.ledgerAmount)}</div>
                 </div>
@@ -319,7 +319,7 @@ function InvestigateSheet({ row, onClose, onResolve }: { row: ReconRow | null; o
                 <DetailRow label="Entry ID"><span className="font-mono text-xs">{row.id}</span></DetailRow>
               </dl>
               {row.note && (
-                <div className={cn("rounded-xl border p-4 text-sm", row.status === "mismatch" && "border-danger/30 bg-danger-soft/50")}>
+                <div className={cn("rounded-lg border p-4 text-sm", row.status === "mismatch" && "border-danger/30 bg-danger-soft/50")}>
                   <div className="mb-1 text-xs font-medium text-muted-foreground">{row.status === "mismatch" ? "Detected cause" : "Note"}</div>
                   {row.note}
                 </div>
@@ -327,7 +327,7 @@ function InvestigateSheet({ row, onClose, onResolve }: { row: ReconRow | null; o
               {row.status === "mismatch" && (
                 <div className="space-y-2">
                   <Label htmlFor="resolve-note" className="text-[13px]">Resolution note</Label>
-                  <Textarea id="resolve-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Describe the adjustment made…" className="min-h-20 rounded-xl" />
+                  <Textarea id="resolve-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Describe the adjustment made…" className="min-h-20 rounded-lg" />
                 </div>
               )}
             </div>

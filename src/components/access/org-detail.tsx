@@ -36,8 +36,8 @@ export function OrgDetail({ id }: { id: string }) {
 
   if (!org) {
     return (
-      <div className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-        This organization was created in this session and has no detail page yet. <Link href="/organizations" className="font-medium text-icon-navy underline">Back to organizations</Link>
+      <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
+        This organization was created in this session and has no detail page yet. <Link href="/admin/organizations" className="font-medium text-icon-navy underline">Back to organizations</Link>
       </div>
     )
   }
@@ -51,15 +51,15 @@ export function OrgDetail({ id }: { id: string }) {
     <div className="space-y-8">
       <h1 className="sr-only">{org.name}</h1>
       <Button variant="ghost" size="sm" asChild className="-ml-2">
-        <Link href="/organizations"><ArrowLeft /> All organizations</Link>
+        <Link href="/admin/organizations"><ArrowLeft /> All organizations</Link>
       </Button>
 
       {/* Identity */}
-      <section className="relative overflow-hidden rounded-3xl border bg-card p-6 shadow-soft sm:p-8">
+      <section className="relative overflow-hidden rounded-lg border bg-card p-6 shadow-soft sm:p-8">
         <div aria-hidden className="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--gold)_18%,transparent),transparent_70%)]" />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 items-center gap-4">
-            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#172B4D] text-lg font-semibold text-[#D6A94D] dark:bg-icon-navy-bg">{initials(org.name)}</span>
+            <span className="grid size-14 shrink-0 place-items-center rounded-lg bg-[#172B4D] text-lg font-semibold text-[#D6A94D] dark:bg-icon-navy-bg">{initials(org.name)}</span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-xl font-semibold tracking-tight">{org.name}</p>
@@ -87,7 +87,7 @@ export function OrgDetail({ id }: { id: string }) {
       </div>
 
       {!isOwn && (
-        <div className="flex items-start gap-3 rounded-2xl border bg-info-soft/50 p-4 text-sm">
+        <div className="flex items-start gap-3 rounded-lg border bg-info-soft/50 p-4 text-sm">
           <Info className="mt-0.5 size-4 shrink-0 text-info" />
           <p className="text-muted-foreground">Detailed usage, members and API keys are available for your own organization in this demo. Figures above for {org.name} come from the platform catalogue.</p>
         </div>
@@ -113,11 +113,11 @@ export function OrgDetail({ id }: { id: string }) {
             <AreaTrend data={usage.series} xKey="date" height={240} series={[{ key: "cost", label: "Spend" }]} format={(v) => usd(v, 0)} label={`${org.name} daily spend`} />
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-2xl bg-surface p-5">
+              <div className="rounded-lg bg-surface p-5">
                 <p className="text-sm text-muted-foreground">Spend · month to date</p>
                 <p className="mt-1 text-2xl font-semibold tracking-tight tabular">{usd(org.monthlySpend)}</p>
               </div>
-              <div className="rounded-2xl bg-surface p-5">
+              <div className="rounded-lg bg-surface p-5">
                 <p className="text-sm text-muted-foreground">Members</p>
                 <p className="mt-1 text-2xl font-semibold tracking-tight tabular">{num(org.members)}</p>
               </div>
@@ -174,7 +174,7 @@ export function OrgDetail({ id }: { id: string }) {
                 { label: "Revoked", value: keyCounts.revoked, tone: "text-muted-foreground" },
                 { label: "Expired", value: keyCounts.expired, tone: "text-warning" },
               ].map((s) => (
-                <div key={s.label} className="rounded-xl bg-surface p-3">
+                <div key={s.label} className="rounded-lg bg-surface p-3">
                   <div className="text-xs text-muted-foreground">{s.label}</div>
                   <div className={`text-xl font-semibold tabular ${s.tone}`}>{s.value}</div>
                 </div>

@@ -229,7 +229,7 @@ export default function AuditLogsPage() {
                   <StatusBadge tone={categoryMeta[open.category]?.tone ?? "neutral"} dot={false}>{categoryMeta[open.category]?.label ?? open.category}</StatusBadge>
                   <StatusBadge tone="neutral" dot={false}>{open.source === "gateway" ? "Workspace" : "Admin console"}</StatusBadge>
                 </div>
-                <p className="rounded-xl bg-surface p-3 text-sm">{open.description}</p>
+                <p className="rounded-lg bg-surface p-3 text-sm">{open.description}</p>
                 <dl className="divide-y text-sm">
                   {(
                     [

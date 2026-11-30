@@ -4,12 +4,11 @@ import {
   BarChart3,
   Building2,
   History,
-  House,
   KeyRound,
+  Gauge,
   LayoutDashboard,
   ListTree,
   type LucideIcon,
-  ReceiptText,
   Server,
   Settings,
   Sparkles,
@@ -32,10 +31,8 @@ export interface NavGroup {
   admin?: boolean
 }
 
-/** Public site entry — rendered above the app groups so users can always get back. */
-export const homeItem: NavItem = { title: "Home", href: "/", icon: House }
-
-export const navGroups: NavGroup[] = [
+/** User dashboard (/dashboard and the workspace pages). */
+export const userNavGroups: NavGroup[] = [
   {
     label: "Workspace",
     items: [
@@ -50,20 +47,6 @@ export const navGroups: NavGroup[] = [
     label: "Billing",
     items: [
       { title: "Wallet", href: "/wallet", icon: Wallet },
-      { title: "Invoices", href: "/invoices", icon: ReceiptText },
-    ],
-  },
-  {
-    label: "Administration",
-    admin: true,
-    items: [
-      { title: "Pricing & Markup", href: "/admin/pricing", icon: BadgePercent },
-      { title: "Margins & Reports", href: "/admin/reports", icon: TrendingUp },
-      { title: "Refunds & Credits", href: "/admin/refunds", icon: Undo2, badge: "3" },
-      { title: "Reconciliation", href: "/admin/reconciliation", icon: ArrowLeftRight },
-      { title: "Providers", href: "/providers", icon: Server },
-      { title: "Organizations", href: "/organizations", icon: Building2 },
-      { title: "Audit Logs", href: "/admin/audit-logs", icon: History },
     ],
   },
   {
@@ -71,6 +54,39 @@ export const navGroups: NavGroup[] = [
     items: [{ title: "Settings", href: "/settings", icon: Settings }],
   },
 ]
+
+/** Admin dashboard (/admin) — administration pages only. */
+export const adminNavGroups: NavGroup[] = [
+  {
+    label: "Admin",
+    admin: true,
+    items: [{ title: "Admin Overview", href: "/admin", icon: Gauge }],
+  },
+  {
+    label: "Finance",
+    admin: true,
+    items: [
+      { title: "Pricing & Markup", href: "/admin/pricing", icon: BadgePercent },
+      { title: "Margins & Reports", href: "/admin/reports", icon: TrendingUp },
+      { title: "Refunds & Credits", href: "/admin/refunds", icon: Undo2, badge: "3" },
+      { title: "Reconciliation", href: "/admin/reconciliation", icon: ArrowLeftRight },
+    ],
+  },
+  {
+    label: "Platform",
+    admin: true,
+    items: [
+      { title: "Providers", href: "/admin/providers", icon: Server },
+      { title: "Organizations", href: "/admin/organizations", icon: Building2 },
+      { title: "Audit Logs", href: "/admin/audit-logs", icon: History },
+    ],
+  },
+]
+
+/** Admin pages live under /admin; everything else belongs to the user dashboard. */
+export const isAdminPath = (pathname: string) => pathname === "/admin" || pathname.startsWith("/admin/")
+export const navGroupsFor = (pathname: string) => (isAdminPath(pathname) ? adminNavGroups : userNavGroups)
+export const navGroups = [...userNavGroups, ...adminNavGroups]
 
 /** Human labels for URL segments used in the header title / breadcrumb trail. */
 export const segmentLabels: Record<string, string> = {
@@ -80,8 +96,7 @@ export const segmentLabels: Record<string, string> = {
   logs: "Request Logs",
   "api-keys": "API Keys",
   wallet: "Wallet",
-  invoices: "Invoices",
-  admin: "Administration",
+  admin: "Admin",
   pricing: "Pricing & Markup",
   reports: "Margins & Reports",
   refunds: "Refunds & Credits",

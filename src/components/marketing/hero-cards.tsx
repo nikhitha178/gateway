@@ -41,7 +41,7 @@ export function HeroCards() {
             <Link
               href={`/marketplace/${id}`}
               className={cn(
-                "group flex h-full flex-col rounded-2xl border border-white/70 bg-card/75 p-4 shadow-[0_8px_32px_rgb(23_43_77/0.12)] backdrop-blur-md transition-transform hover:-translate-y-1 dark:border-white/10",
+                "group flex h-full flex-col rounded-lg border border-white/70 bg-card/75 p-4 shadow-[0_8px_32px_rgb(23_43_77/0.12)] backdrop-blur-md transition-transform hover:-translate-y-1 dark:border-white/10",
                 pos === "center" && "sm:p-5",
               )}
             >

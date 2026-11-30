@@ -20,7 +20,7 @@ export function InvoiceView({ invoice, billing }: { invoice: InvoiceRecord; bill
   const subtotal = invoice.amount
   const total = subtotal + invoice.tax
   return (
-    <article className="rounded-2xl border bg-elevated p-6 text-sm shadow-soft" aria-label={`Invoice ${invoice.number}`}>
+    <article className="rounded-lg border bg-elevated p-6 text-sm shadow-soft" aria-label={`Invoice ${invoice.number}`}>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-2.5">
           <LogoMark />

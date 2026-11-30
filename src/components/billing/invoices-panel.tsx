@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { PageHeader } from "@/components/shared/page-header"
 import { SectionCard } from "@/components/shared/section-card"
 import { StatCard } from "@/components/shared/stat-card"
 import { StatusBadge } from "@/components/shared/status-badge"
@@ -56,7 +55,8 @@ const initialInvoices: InvoiceRecord[] = [draftInvoice(), ...seedInvoices.slice(
 
 type StatusFilter = "all" | InvoiceRecord["status"]
 
-export default function InvoicesPage() {
+/** Invoices list, billing details and invoice viewer — shown on the Wallet page's Invoices tab. */
+export function InvoicesPanel() {
   const { org } = useAppState()
   const [list, setList] = React.useState<InvoiceRecord[]>(initialInvoices)
   const [query, setQuery] = React.useState("")
@@ -100,12 +100,45 @@ export default function InvoicesPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader
-        title="Invoices"
-        description="Monthly statements for metered usage. The current month is a draft that grows with usage and is issued on the 1st."
-        actions={
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard label="Outstanding" value={usd(outstandingSum)} hint={`${outstanding.length} invoice${outstanding.length === 1 ? "" : "s"} unpaid`} icon={AlertCircle} tone="warning" />
+        <StatCard label="Paid this year" value={usd(paidYtd)} hint="Including tax" icon={CheckCircle2} tone="success" />
+        <StatCard label="Next invoice" value={draft ? dateFmt(draft.issued) : "—"} hint={draft ? `Draft so far ${usd(draft.total)} incl. tax` : "Issued automatically"} icon={CalendarDays} tone="gold" />
+      </div>
+
+      <SectionCard
+        title="Billing details"
+        icon={Building2}
+        description="Shown on every invoice."
+        action={<Button size="sm" variant="outline" onClick={() => setEditOpen(true)}><Pencil /> Edit</Button>}
+      >
+        <dl className="grid gap-4 text-sm sm:grid-cols-2 xl:grid-cols-4">
+          <div><dt className="text-xs text-muted-foreground">Company</dt><dd className="font-medium">{billing.company}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">Billing email</dt><dd className="break-all">{billing.email}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">Address</dt><dd>{billing.address}, {billing.city}, {billing.country}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">Tax ID</dt><dd className="font-mono text-[13px]">{billing.taxId || "—"}</dd></div>
+        </dl>
+      </SectionCard>
+
+      <SectionCard bodyClassName="pt-5">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <SearchInput value={query} onChange={(v) => { setQuery(v); pg.setPage(1) }} placeholder="Search by number or period…" label="Search invoices" />
+          <Select value={status} onValueChange={(v) => { setStatus(v as StatusFilter); pg.setPage(1) }}>
+            <SelectTrigger className="w-full sm:w-40" aria-label="Filter by status">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All statuses</SelectItem>
+              <SelectItem value="draft">Draft</SelectItem>
+              <SelectItem value="paid">Paid</SelectItem>
+              <SelectItem value="open">Open</SelectItem>
+              <SelectItem value="overdue">Overdue</SelectItem>
+              <SelectItem value="void">Void</SelectItem>
+            </SelectContent>
+          </Select>
           <Button
             variant="outline"
+            className="sm:ml-auto"
             onClick={() => {
               downloadCsv("peafox-invoices.csv", sort.sorted.map((i) => ({ number: i.number, period: i.period, issued: i.issued, due: i.due, status: i.status, subtotal_usd: i.amount.toFixed(2), tax_usd: i.tax.toFixed(2), total_usd: i.total.toFixed(2) })))
               toast.success("CSV exported", { description: `${sort.sorted.length} invoices.` })
@@ -113,84 +146,39 @@ export default function InvoicesPage() {
           >
             <Download /> Export CSV
           </Button>
-        }
-      />
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Outstanding" value={usd(outstandingSum)} hint={`${outstanding.length} invoice${outstanding.length === 1 ? "" : "s"} unpaid`} icon={AlertCircle} tone="warning" />
-        <StatCard label="Paid this year" value={usd(paidYtd)} hint="Including tax" icon={CheckCircle2} tone="success" />
-        <StatCard label="Next invoice" value={draft ? dateFmt(draft.issued) : "—"} hint={draft ? `Draft so far ${usd(draft.total)} incl. tax` : "Issued automatically"} icon={CalendarDays} tone="gold" />
-      </div>
-
-      <div className="grid gap-6 xl:grid-cols-3">
-        <SectionCard className="xl:col-span-2" bodyClassName="pt-5">
-          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <SearchInput value={query} onChange={(v) => { setQuery(v); pg.setPage(1) }} placeholder="Search by number or period…" label="Search invoices" />
-            <Select value={status} onValueChange={(v) => { setStatus(v as StatusFilter); pg.setPage(1) }}>
-              <SelectTrigger className="w-full sm:w-40" aria-label="Filter by status">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All statuses</SelectItem>
-                <SelectItem value="draft">Draft</SelectItem>
-                <SelectItem value="paid">Paid</SelectItem>
-                <SelectItem value="open">Open</SelectItem>
-                <SelectItem value="overdue">Overdue</SelectItem>
-                <SelectItem value="void">Void</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          {filtered.length === 0 ? (
-            <EmptyState icon={FileText} title="No invoices found" description="Try adjusting your search or status filter." action={<Button size="sm" variant="outline" onClick={() => { setQuery(""); setStatus("all") }}>Reset filters</Button>} />
-          ) : (
-            <>
-              <DataTable minWidth={620}>
-                <thead>
-                  <tr>
-                    <Th><SortHeader label="Invoice" {...sort.headerProps("number")} /></Th>
-                    <Th>Period</Th>
-                    <Th><SortHeader label="Issued" {...sort.headerProps("issued")} /></Th>
-                    <Th>Due</Th>
-                    <Th>Status</Th>
-                    <Th align="right"><SortHeader label="Total" align="right" {...sort.headerProps("total")} /></Th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pg.slice.map((i) => (
-                    <Tr key={i.id} onClick={() => setOpenId(i.id)} label={`Open invoice ${i.number}`}>
-                      <Td className="font-mono text-[13px] font-medium">{i.number}</Td>
-                      <Td>{i.period}</Td>
-                      <Td className="text-muted-foreground">{i.status === "draft" ? <span title="Issue date">Issues {dateFmt(i.issued)}</span> : dateFmt(i.issued)}</Td>
-                      <Td className="text-muted-foreground">{dateFmt(i.due)}</Td>
-                      <Td><StatusBadge status={i.status} /></Td>
-                      <Td align="right" className="font-medium">{usd(i.total)}</Td>
-                    </Tr>
-                  ))}
-                </tbody>
-              </DataTable>
-              <Pagination {...pg} />
-            </>
-          )}
-        </SectionCard>
-
-        <SectionCard
-          title="Billing details"
-          icon={Building2}
-          description="Shown on every invoice."
-          action={<Button size="sm" variant="outline" onClick={() => setEditOpen(true)}><Pencil /> Edit</Button>}
-          className="h-fit"
-        >
-          <div className="flex items-start gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-navy-soft text-navy"><Building2 className="size-4" /></span>
-            <dl className="min-w-0 space-y-3 text-sm">
-              <div><dt className="text-xs text-muted-foreground">Company</dt><dd className="font-medium">{billing.company}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">Billing email</dt><dd className="break-all">{billing.email}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">Address</dt><dd>{billing.address}<br />{billing.city}<br />{billing.country}</dd></div>
-              <div><dt className="text-xs text-muted-foreground">Tax ID</dt><dd className="font-mono text-[13px]">{billing.taxId || "—"}</dd></div>
-            </dl>
-          </div>
-        </SectionCard>
-      </div>
+        </div>
+        {filtered.length === 0 ? (
+          <EmptyState icon={FileText} title="No invoices found" description="Try adjusting your search or status filter." action={<Button size="sm" variant="outline" onClick={() => { setQuery(""); setStatus("all") }}>Reset filters</Button>} />
+        ) : (
+          <>
+            <DataTable minWidth={620}>
+              <thead>
+                <tr>
+                  <Th><SortHeader label="Invoice" {...sort.headerProps("number")} /></Th>
+                  <Th>Period</Th>
+                  <Th><SortHeader label="Issued" {...sort.headerProps("issued")} /></Th>
+                  <Th>Due</Th>
+                  <Th>Status</Th>
+                  <Th align="right"><SortHeader label="Total" align="right" {...sort.headerProps("total")} /></Th>
+                </tr>
+              </thead>
+              <tbody>
+                {pg.slice.map((i) => (
+                  <Tr key={i.id} onClick={() => setOpenId(i.id)} label={`Open invoice ${i.number}`}>
+                    <Td className="font-mono text-[13px] font-medium">{i.number}</Td>
+                    <Td>{i.period}</Td>
+                    <Td className="text-muted-foreground">{i.status === "draft" ? <span title="Issue date">Issues {dateFmt(i.issued)}</span> : dateFmt(i.issued)}</Td>
+                    <Td className="text-muted-foreground">{dateFmt(i.due)}</Td>
+                    <Td><StatusBadge status={i.status} /></Td>
+                    <Td align="right" className="font-medium">{usd(i.total)}</Td>
+                  </Tr>
+                ))}
+              </tbody>
+            </DataTable>
+            <Pagination {...pg} />
+          </>
+        )}
+      </SectionCard>
 
       <Sheet open={!!current} onOpenChange={(o) => !o && setOpenId(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
@@ -203,12 +191,12 @@ export default function InvoicesPage() {
               <div className="px-4">
                 <InvoiceView invoice={current} billing={billing} />
                 {current.status === "draft" && (
-                  <p className="mt-4 flex items-start gap-2 rounded-xl bg-icon-gold-bg p-3 text-sm text-muted-foreground">
+                  <p className="mt-4 flex items-start gap-2 rounded-lg bg-icon-gold-bg p-3 text-sm text-muted-foreground">
                     <FileText className="mt-0.5 size-4 shrink-0 text-icon-gold" /> Draft — amounts equal month-to-date metered spend and update daily. The final invoice is issued on {dateFmt(current.issued)}.
                   </p>
                 )}
                 {current.status === "overdue" && (
-                  <p className="mt-4 flex items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm text-danger">
+                  <p className="mt-4 flex items-start gap-2 rounded-lg bg-danger-soft p-3 text-sm text-danger">
                     <AlertCircle className="mt-0.5 size-4 shrink-0" /> This invoice is past due. Pay now to avoid service interruption.
                   </p>
                 )}

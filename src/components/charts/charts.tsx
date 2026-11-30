@@ -42,7 +42,7 @@ const axisProps = {
 function ChartTooltip({ active, payload, label, format = identity }: TooltipProps<number, string> & { format?: Fmt }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="min-w-36 rounded-xl border bg-popover px-3 py-2 text-xs shadow-lift">
+    <div className="min-w-36 rounded-lg border bg-popover px-3 py-2 text-xs shadow-lift">
       {label !== undefined && <div className="mb-1.5 font-medium text-foreground">{label}</div>}
       <div className="space-y-1">
         {payload.map((p) => (

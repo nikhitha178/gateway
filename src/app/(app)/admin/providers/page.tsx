@@ -105,12 +105,12 @@ export default function ProvidersPage() {
           const u = byProvider.get(p.id)
           const modelCount = models.filter((m) => m.providerId === p.id).length
           return (
-            <article key={p.id} className={cn("relative flex min-w-0 flex-col gap-4 rounded-2xl border bg-card p-5 shadow-soft transition-shadow hover:shadow-lift", !p.enabled && "border-danger/40 bg-danger-soft/30")}>
+            <article key={p.id} className={cn("relative flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-5 shadow-soft transition-shadow hover:shadow-lift", !p.enabled && "border-danger/40 bg-danger-soft/30")}>
               <div className="flex items-start gap-3">
                 <ProviderAvatar providerId={p.id} />
                 <div className="min-w-0 flex-1">
                   <h3 className="font-semibold tracking-tight">
-                    <button type="button" onClick={() => open(p.id)} className="text-left after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none">
+                    <button type="button" onClick={() => open(p.id)} className="text-left after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none">
                       {p.name}
                     </button>
                   </h3>

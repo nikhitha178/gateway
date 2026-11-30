@@ -138,7 +138,7 @@ export default function ApiKeysPage() {
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
           <SearchInput value={query} onChange={(v) => { setQuery(v); page.setPage(1) }} placeholder="Search name, owner, team, model…" label="Search keys" className="sm:w-80" />
           <Select value={team} onValueChange={(v) => { setTeam(v); page.setPage(1) }}>
-            <SelectTrigger aria-label="Filter by team" className="h-9 w-full rounded-xl sm:w-44"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Filter by team" className="h-9 w-full rounded-lg sm:w-44"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All teams</SelectItem>
               <SelectItem value="none">No team</SelectItem>
@@ -146,7 +146,7 @@ export default function ApiKeysPage() {
             </SelectContent>
           </Select>
           <Select value={env} onValueChange={(v) => { setEnv(v); page.setPage(1) }}>
-            <SelectTrigger aria-label="Filter by environment" className="h-9 w-full rounded-xl sm:w-44"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Filter by environment" className="h-9 w-full rounded-lg sm:w-44"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All environments</SelectItem>
               <SelectItem value="production">Production</SelectItem>
@@ -262,7 +262,7 @@ export default function ApiKeysPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <SectionCard fill title="Quick start" icon={Terminal} tone="navy" description="Call a routed model alias with any virtual key.">
-          <div className="relative rounded-xl bg-[#0b0b0c] p-4 text-[#f5f5f7]">
+          <div className="relative rounded-lg bg-[#0b0b0c] p-4 text-[#f5f5f7]">
             <div className="absolute top-2 right-2">
               <CopyButton value={snippet} label="Snippet copied" className="text-[#98989d] hover:bg-white/10 hover:text-white" />
             </div>
@@ -382,7 +382,7 @@ export default function ApiKeysPage() {
                 {live && (
                   <div className="space-y-2">
                     <Label htmlFor="delete-key-confirm" className="text-[13px]">Type <span className="font-mono">{deleting.name}</span> to confirm</Label>
-                    <Input id="delete-key-confirm" value={deleteConfirm} onChange={(e) => setDeleteConfirm(e.target.value)} autoComplete="off" className="h-10 rounded-xl" />
+                    <Input id="delete-key-confirm" value={deleteConfirm} onChange={(e) => setDeleteConfirm(e.target.value)} autoComplete="off" className="h-10 rounded-lg" />
                   </div>
                 )}
                 <AlertDialogFooter>

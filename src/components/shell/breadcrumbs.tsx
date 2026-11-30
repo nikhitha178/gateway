@@ -17,8 +17,7 @@ export function useCrumbs() {
     const label =
       segmentLabels[seg] ??
       (modelById(seg) ? "Model details" : orgs.find((o) => o.id === seg)?.name ?? teams.find((t) => t.id === seg)?.name ?? decodeURIComponent(seg))
-    // "/admin" has no page of its own — point it at the first admin screen
-    return { href: seg === "admin" ? "/admin/pricing" : href, label }
+    return { href, label: seg === "admin" && i === segments.length - 1 ? "Admin Overview" : label }
   })
 }
 
@@ -31,7 +30,8 @@ export function Breadcrumbs() {
   const crumbs = useCrumbs()
   const current = crumbs[crumbs.length - 1]
   const trail = crumbs.slice(0, -1)
-  const onOverview = current?.href === "/dashboard"
+  // admin pages trail through "Admin" (/admin); user pages through "Dashboard" (/dashboard)
+  const onOverview = current?.href === "/dashboard" || current?.href.startsWith("/admin") === true
   return (
     <nav aria-label="Breadcrumb" className="min-w-0">
       <ol className="flex min-w-0 items-center gap-1.5 text-sm">

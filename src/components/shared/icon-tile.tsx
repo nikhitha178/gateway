@@ -31,8 +31,8 @@ export const iconTone: Record<IconTone, { tile: string; icon: string }> = {
 const sizes = {
   xs: { tile: "size-6 rounded-md", icon: "size-3.5" },
   sm: { tile: "size-8 rounded-lg", icon: "size-4" },
-  md: { tile: "size-10 rounded-xl", icon: "size-[18px]" },
-  lg: { tile: "size-12 rounded-2xl", icon: "size-5" },
+  md: { tile: "size-10 rounded-lg", icon: "size-[18px]" },
+  lg: { tile: "size-12 rounded-lg", icon: "size-5" },
 } as const
 
 export function IconTile({ icon: Icon, tone = "navy", size = "sm", className, label }: { icon: LucideIcon; tone?: IconTone; size?: keyof typeof sizes; className?: string; label?: string }) {

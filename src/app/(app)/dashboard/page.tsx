@@ -21,7 +21,7 @@ const metricMeta: Record<Metric, { label: string; format: (v: number) => string;
 }
 
 export default function DashboardPage() {
-  const { org, balance, keys, transactions, providers, isAdmin } = useAppState()
+  const { org, balance, keys, transactions, providers } = useAppState()
   const [range, setRange] = React.useState<RangeKey>("mtd")
   const [metric, setMetric] = React.useState<Metric>("cost")
 
@@ -55,7 +55,7 @@ export default function DashboardPage() {
       <WelcomeHeader firstName={currentUser.name.split(" ")[0]} orgName={org.name} available={available} totalProviders={providers.items.length} />
 
       {/* ---------------- platform scope ---------------- */}
-      <PlatformScope showAdmin={isAdmin} />
+      <PlatformScope scope="user" />
 
       {/* ---------------- summary ---------------- */}
       <section aria-labelledby="summary-heading" className="space-y-4">
