@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils"
 const circuitSteps: CircuitState[] = ["closed", "half-open", "open"]
 
 export function CircuitIndicator({ state }: { state: CircuitState }) {
-  const tone = { closed: "bg-success", "half-open": "bg-warning", open: "bg-danger" }
+    // healthy (closed) stays neutral navy; only problem states get colour
+  const tone = { closed: "bg-icon-navy", "half-open": "bg-warning", open: "bg-danger" }
   return (
     <div className="flex items-center gap-2" role="img" aria-label={`Circuit breaker ${state}`}>
       <div className="flex gap-1" aria-hidden>
@@ -51,15 +52,16 @@ export function healthHistory(p: Provider, days = 14): DayHealth[] {
   })
 }
 
+// Small coloured squares: every day is readable at a glance, but the colour stays small.
 const barTone: Record<DayHealth["state"], string> = { ok: "bg-success", degraded: "bg-warning", outage: "bg-danger", maintenance: "bg-info" }
 
 export function HealthBars({ history, compact }: { history: DayHealth[]; compact?: boolean }) {
   return (
     <div>
-      <ol className={cn("flex items-end gap-1", compact ? "h-6" : "h-14")} aria-label="Daily uptime, oldest to newest">
+      <ol className="flex items-center justify-between" aria-label="Daily uptime, oldest to newest">
         {history.map((d) => (
-          <li key={d.ago} className="flex h-full flex-1 items-end" title={`${d.date}: ${d.uptime}% uptime (${d.state})`}>
-            <span className={cn("w-full rounded-sm", barTone[d.state])} style={{ height: `${Math.max(18, 100 - (100 - d.uptime) * 12)}%` }} />
+          <li key={d.ago} className="flex flex-1 justify-center" title={`${d.date}: ${d.uptime}% uptime (${d.state})`}>
+            <span className={cn("rounded-[3px]", compact ? "size-2.5" : "size-3", barTone[d.state])} />
             <span className="sr-only">{`${d.date}: ${d.uptime}% uptime, ${d.state}`}</span>
           </li>
         ))}

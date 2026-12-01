@@ -437,11 +437,11 @@
   border: 1.5px solid var(--toast-accent);
   box-shadow: 0 8px 28px rgb(0 0 0 / 0.12);
   /* compact card */
-  padding: 10px 12px 13px;
-  gap: 8px;
-  font-size: 13px;
+  padding: 7px 10px 10px;
+  gap: 7px;
+  font-size: 12px;
   /* the bar is a background layer so it never fights Sonner's own ::before/::after hit areas */
-  background: linear-gradient(var(--toast-accent), var(--toast-accent)) left bottom / var(--toast-progress) 3px no-repeat, var(--normal-bg);
+  background: linear-gradient(var(--toast-accent), var(--toast-accent)) left bottom / var(--toast-progress) 2px no-repeat, var(--normal-bg);
   animation: toast-countdown var(--toast-duration, 4000ms) linear forwards;
 }
 [data-sonner-toaster] [data-sonner-toast][data-type="success"] {
@@ -465,11 +465,22 @@
 }
 [data-sonner-toast] [data-description] {
   color: var(--muted-foreground);
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.3;
 }
 [data-sonner-toast] [data-title] {
-  font-size: 13px;
-  line-height: 1.35;
+  font-size: 12px;
+  line-height: 1.3;
+}
+[data-sonner-toast] [data-icon] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+/* smaller close button to match the compact card */
+[data-sonner-toast] [data-close-button] {
+  width: 16px;
+  height: 16px;
 }
 /* Sonner pauses its timer while the stack is hovered (or pressed); pause the bar with it */
 [data-sonner-toaster]:hover [data-sonner-toast][data-styled="true"]:not([data-swipe-out="true"]),

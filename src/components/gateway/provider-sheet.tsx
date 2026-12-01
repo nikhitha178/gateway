@@ -62,7 +62,7 @@ export function ProviderSheet({
           <>
             <SheetHeader className="border-b p-6">
               <div className="flex items-center gap-3 pr-6">
-                <ProviderAvatar providerId={p.id} size="lg" />
+                <ProviderAvatar providerId={p.id} size="lg" muted />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <SheetTitle>{p.name}</SheetTitle>

@@ -25,11 +25,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
       offset={{ bottom: 28 }}
       mobileOffset={{ bottom: 20 }}
       icons={{
-        success: <CircleCheckIcon className="size-4" />,
-        info: <InfoIcon className="size-4" />,
-        warning: <TriangleAlertIcon className="size-4" />,
-        error: <OctagonXIcon className="size-4" />,
-        loading: <Loader2Icon className="size-4 animate-spin" />,
+        success: <CircleCheckIcon className="size-3.5" />,
+        info: <InfoIcon className="size-3.5" />,
+        warning: <TriangleAlertIcon className="size-3.5" />,
+        error: <OctagonXIcon className="size-3.5" />,
+        loading: <Loader2Icon className="size-3.5 animate-spin" />,
       }}
       style={
         {
@@ -37,7 +37,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-text": "var(--foreground)",
           "--normal-border": "var(--border)",
           "--border-radius": "var(--radius)",
-          "--width": "300px",
+          "--width": "260px",
           "--toast-duration": `${TOAST_DURATION}ms`,
         } as React.CSSProperties
       }

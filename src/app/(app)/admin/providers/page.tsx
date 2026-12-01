@@ -73,10 +73,10 @@ export default function ProvidersPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Operational" value={`${operational} / ${list.length}`} icon={Server} tone="success" hint={`${enabledCount} enabled · simulated status`} />
+        <StatCard label="Operational" value={`${operational} / ${list.length}`} icon={Server} hint={`${enabledCount} enabled · simulated status`} />
         <StatCard label="Requests · 30d" value={compact(total30.requests)} icon={BarChart3} hint={`${trafficProviders.length} providers served traffic`} />
-        <StatCard label="Provider spend · 30d" value={usd(total30.cost, 0)} icon={CircleDollarSign} tone="gold" hint="Customer-facing cost" />
-        <StatCard label="Circuits not closed" value={openCircuits} icon={Zap} tone={openCircuits ? "warning" : "success"} hint="Half-open or open" />
+        <StatCard label="Provider spend · 30d" value={usd(total30.cost, 0)} icon={CircleDollarSign} hint="Customer-facing cost" />
+        <StatCard label="Circuits not closed" value={openCircuits} icon={Zap} hint="Half-open or open" />
       </div>
 
       <SectionCard
@@ -105,9 +105,9 @@ export default function ProvidersPage() {
           const u = byProvider.get(p.id)
           const modelCount = models.filter((m) => m.providerId === p.id).length
           return (
-            <article key={p.id} className={cn("relative flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-5 shadow-soft transition-shadow hover:shadow-lift", !p.enabled && "border-danger/40 bg-danger-soft/30")}>
+            <article key={p.id} className={cn("relative flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-5 shadow-soft transition-shadow hover:shadow-lift", !p.enabled && "border-danger/40")}>
               <div className="flex items-start gap-3">
-                <ProviderAvatar providerId={p.id} />
+                <ProviderAvatar providerId={p.id} muted />
                 <div className="min-w-0 flex-1">
                   <h3 className="font-semibold tracking-tight">
                     <button type="button" onClick={() => open(p.id)} className="text-left after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none">
@@ -118,7 +118,10 @@ export default function ProvidersPage() {
                     {p.region} · {modelCount} {modelCount === 1 ? "model" : "models"} in marketplace
                   </p>
                 </div>
-                <StatusBadge status={p.enabled ? p.status : "outage"}>{p.enabled ? undefined : "Disabled"}</StatusBadge>
+                {/* healthy = neutral badge; only problems are coloured */}
+                <StatusBadge status={p.enabled ? p.status : "outage"} tone={p.enabled && p.status === "operational" ? "neutral" : undefined}>
+                  {p.enabled ? undefined : "Disabled"}
+                </StatusBadge>
               </div>
               <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                 <MiniStat label="Requests" value={u ? compact(u.requests) : "—"} />
